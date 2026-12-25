@@ -628,7 +628,7 @@ Every answer Mentova produces comes with a readable justification tree — the c
 | Resource | Description |
 |---|---|
 | [PrologAI Tutorial](docs/PrologAI_Tutorial.txt) | 12-chapter tutorial — beginner to advanced |
-| [Certified PrologAI Engineer](docs/Certified_PrologAI_Engineer_v3.txt) | 25-chapter professional reference textbook |
+| [Certified PrologAI Engineer](docs/Certified_PrologAI_Engineer_v4.txt) | 25-chapter professional reference textbook |
 | [ARC-AGI Human Steps](docs/ARC-AGI_Human_Steps.txt) | Cognitive deconstruction of all 400 ARC-AGI-1 tasks |
 | [PrologAI Requirements Ledger](docs/PrologAI_Requirements_Ledger_v11.txt) | The consolidated program-wide Ledger — every Connectome finding gathered into one canonical view. **CLOSED: all 57 findings closed (0 open, 0 partial) at the conclusion of the nine-stage Wave 10 program (WP-429 through WP-438); the full ARC-AGI-1 400/400 and ARC-AGI-2 120/120 regression was re-run at close-out with no regression.** |
 | [SPARC Series](docs/) | Complete specification, architecture, and completion volumes |
