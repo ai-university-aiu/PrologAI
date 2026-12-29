@@ -15,10 +15,7 @@
 #
 # DEPENDENCY: the ARC solving core and task facts live in the Mentova
 # repository, so this job checks Mentova out beside PrologAI and points
-# MENTOVA_HOME at it. Mentova access uses the MENTOVA_REPO_TOKEN secret (a PAT
-# or deploy token with read access to the Mentova repo). If that secret is not
-# configured, the Mentova checkout step fails and the job is red — by design,
-# because without the core there is nothing to gate.
+# MENTOVA_HOME at it. Mentova is public, so no access secret is needed.
 name: mini-regression
 
 # Run on pushes and pull requests to any branch.
@@ -44,8 +41,6 @@ jobs:
         with:
           # The Mentova repository that holds the benchmark runners and task facts.
           repository: ai-university-aiu/Mentova
-          # A token with read access to Mentova (configure as a repo/org secret).
-          token: ${{ secrets.MENTOVA_REPO_TOKEN }}
           # Place the Mentova checkout under ./Mentova.
           path: Mentova
       # Install SWI-Prolog from its official stable PPA.
