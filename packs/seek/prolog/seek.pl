@@ -300,7 +300,7 @@ seek_transpose_(Grid, Transposed) :-
     % Generate column indices.
     numlist(0, NColsM1, CIdxs),
     % For each column index, build a new row from that column across all original rows.
-    maplist([CI, Row]>>(maplist([GRow, Cell]>>(nth0(CI, GRow, Cell)), Grid, Row)), CIdxs, Transposed).
+    maplist({Grid}/[CI, Row]>>(maplist({CI}/[GRow, Cell]>>(nth0(CI, GRow, Cell)), Grid, Row)), CIdxs, Transposed).
 
 % seek_upscale(+Grid, +Factor, -Scaled)
 % Each cell of Grid becomes a Factor x Factor block of the same value in Scaled.

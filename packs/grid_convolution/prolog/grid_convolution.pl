@@ -132,7 +132,7 @@ grid_convolution_window(Grid, R, C, N, Fill, Window) :-
     Size is 2 * N + 1,
 % Build window grid using fill for out-of-bounds.
     grid_convolution_build_(Size, Size,
-        [WRow, WCol, V]>>(GR is R - N + WRow, GC is C - N + WCol,
+        {Grid,R,C,N,Fill}/[WRow, WCol, V]>>(GR is R - N + WRow, GC is C - N + WCol,
                           grid_convolution_cell_fill_(Grid, GR, GC, Fill, V)),
         Window).
 
@@ -158,7 +158,7 @@ grid_convolution_density_map(Grid, N, Color, DMap) :-
     grid_convolution_dims_(Grid, H, W),
 % Build density map: each cell holds Color count in its window.
     grid_convolution_build_(H, W,
-        [R, C, Count]>>(grid_convolution_count_in(Grid, R, C, N, Color, Count)),
+        {Grid,N,Color}/[R, C, Count]>>(grid_convolution_count_in(Grid, R, C, N, Color, Count)),
         DMap).
 
 % grid_convolution_majority(+Grid, +R, +C, +N, -Color)
@@ -178,7 +178,7 @@ grid_convolution_majority_map(Grid, N, Result) :-
     grid_convolution_dims_(Grid, H, W),
 % Build result: each cell gets its window majority.
     grid_convolution_build_(H, W,
-        [R, C, Maj]>>(grid_convolution_majority(Grid, R, C, N, Maj)),
+        {Grid,N}/[R, C, Maj]>>(grid_convolution_majority(Grid, R, C, N, Maj)),
         Result).
 
 % grid_convolution_uniform_at(+Grid, +R, +C, +N, -Bool)
@@ -259,7 +259,7 @@ grid_convolution_dilate_sq(Grid, FgColor, N, Result) :-
     grid_convolution_dims_(Grid, H, W),
 % A cell becomes FgColor if window count > 0.
     grid_convolution_build_(H, W,
-        [R, C, V]>>(grid_convolution_cell_(Grid, R, C, GV),
+        {Grid,FgColor,N}/[R, C, V]>>(grid_convolution_cell_(Grid, R, C, GV),
                     (GV = FgColor -> V = FgColor
                     ; (grid_convolution_count_in(Grid, R, C, N, FgColor, Count),
                        Count > 0 -> V = FgColor ; V = GV))),
@@ -278,7 +278,7 @@ grid_convolution_erode_sq(Grid, FgColor, N, Result) :-
      -> true ; BgColor = bg),
 % Build result: FgColor cell survives only if every window cell is FgColor.
     grid_convolution_build_(H, W,
-        [R, C, V]>>(grid_convolution_cell_(Grid, R, C, GV),
+        {Grid,FgColor,N,BgColor}/[R, C, V]>>(grid_convolution_cell_(Grid, R, C, GV),
                     (GV = FgColor ->
                         (grid_convolution_count_inbounds_(Grid, R, C, N, Total),
                          grid_convolution_count_in(Grid, R, C, N, FgColor, FgCount),
@@ -301,7 +301,7 @@ grid_convolution_replace_pattern(Grid, Pattern, Replacement, Result) :-
            grid_convolution_match_at_(Grid, Pattern, R0, C0))) ->
 % Replace Pattern at (R0,C0) with Replacement.
         grid_convolution_build_(GH, GW,
-            [R, C, V]>>(PR is R - R0, PC is C - C0,
+            {Grid,Replacement,PH,PW,R0,C0}/[R, C, V]>>(PR is R - R0, PC is C - C0,
                          (PR >= 0, PR < PH, PC >= 0, PC < PW ->
                              grid_convolution_cell_(Replacement, PR, PC, V)
                          ;

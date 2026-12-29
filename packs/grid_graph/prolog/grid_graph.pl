@@ -229,8 +229,8 @@ grid_graph_spanning_v(Grid, Colors) :-
 % Result is Grid with every occurrence of FromColor replaced by ToColor.
 grid_graph_merge_colors(Grid, FromColor, ToColor, Result) :-
 % Map over all rows and cells.
-    maplist([Row, NewRow]>>(
-        maplist([V, NV]>>(V = FromColor -> NV = ToColor ; NV = V), Row, NewRow)),
+    maplist({FromColor,ToColor}/[Row, NewRow]>>(
+        maplist({FromColor,ToColor}/[V, NV]>>(V = FromColor -> NV = ToColor ; NV = V), Row, NewRow)),
         Grid, Result).
 
 % grid_graph_color_components(+Grid, +Color, -N)

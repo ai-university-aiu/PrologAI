@@ -50,7 +50,7 @@ prologai_dissimilar(A, B, Score) :-
 % Define a clause for 'pai closest match': succeed when the following conditions hold.
 prologai_closest_match(Probe, Candidates, K, Ranked) :-
     % State a fact for 'maplist' with the arguments listed below.
-    maplist([Cand, S-Cand]>>(prologai_similar(Probe, Cand, S)), Candidates, Pairs),
+    maplist({Probe}/[Cand, S-Cand]>>(prologai_similar(Probe, Cand, S)), Candidates, Pairs),
     % Sort list 'Pairs' into 'Sorted', keeping duplicates.
     msort(Pairs, Sorted),
     % State a fact for 'reverse' with the arguments listed below.

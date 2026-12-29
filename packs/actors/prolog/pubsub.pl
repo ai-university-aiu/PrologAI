@@ -95,7 +95,7 @@ publish(Address, Event) :-
     % Continue the multi-line expression started above.
     ), Handlers)),
     % State a fact for 'maplist' with the arguments listed below.
-    maplist([Handler]>>(
+    maplist({Event}/[Handler]>>(
         % Continue the multi-line expression started above.
         catch(
             % Continue the multi-line expression started above.

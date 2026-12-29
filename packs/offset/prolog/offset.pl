@@ -71,13 +71,13 @@ offset_roll_row(Row, N, Rolled) :-
 % shifted right by N cells. Leftmost N columns become Bg; last N columns lost.
 offset_shift_right(Grid, N, Bg, Shifted) :-
 % Apply offset_shift_row to every row using a YALL lambda.
-    maplist([Row, S]>>(offset_shift_row(Row, N, Bg, S)), Grid, Shifted).
+    maplist({N,Bg}/[Row, S]>>(offset_shift_row(Row, N, Bg, S)), Grid, Shifted).
 
 % offset_shift_left(+Grid, +N, +Bg, -Shifted): Shifted is Grid with each row
 % shifted left by N cells. Rightmost N columns become Bg; first N columns lost.
 offset_shift_left(Grid, N, Bg, Shifted) :-
 % Apply offset_shift_row_left to every row.
-    maplist([Row, S]>>(offset_shift_row_left(Row, N, Bg, S)), Grid, Shifted).
+    maplist({N,Bg}/[Row, S]>>(offset_shift_row_left(Row, N, Bg, S)), Grid, Shifted).
 
 % offset_shift_down(+Grid, +N, +Bg, -Shifted): Shifted is Grid with content shifted
 % downward by N rows. The top N rows become Bg rows; the bottom N rows are lost.
@@ -126,12 +126,12 @@ offset_shift_dir(Grid, Dir, N, Bg, Shifted) :-
 % offset_roll_right(+Grid, +N, -Rolled): Rolled is Grid with each row circular-shifted
 % right by N positions (the last N cells of each row wrap to the front).
 offset_roll_right(Grid, N, Rolled) :-
-    maplist([Row, R]>>(offset_roll_row(Row, N, R)), Grid, Rolled).
+    maplist({N}/[Row, R]>>(offset_roll_row(Row, N, R)), Grid, Rolled).
 
 % offset_roll_left(+Grid, +N, -Rolled): Rolled is Grid with each row circular-shifted
 % left by N positions (the first N cells of each row wrap to the end).
 offset_roll_left(Grid, N, Rolled) :-
-    maplist([Row, R]>>(offset_roll_left_row_(Row, N, R)), Grid, Rolled).
+    maplist({N}/[Row, R]>>(offset_roll_left_row_(Row, N, R)), Grid, Rolled).
 
 % offset_roll_left_row_: circular left-shift a single row by N.
 offset_roll_left_row_(Row, N, Rolled) :-

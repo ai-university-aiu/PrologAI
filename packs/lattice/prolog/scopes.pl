@@ -261,7 +261,7 @@ scope_merge(FromScope, ToScope, _Options) :-
     % State a fact for 'default nexus' with the arguments listed below.
     default_nexus(Nexus),
     % State a fact for 'maplist' with the arguments listed below.
-    maplist([Id]>>(
+    maplist({ToScope,Nexus}/[Id]>>(
         % Continue the multi-line expression started above.
         ( lattice_node_fact(Nexus, Id, Rel, Args, Refs)
         % If the condition above succeeded, perform the following action.

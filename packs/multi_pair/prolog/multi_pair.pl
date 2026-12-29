@@ -112,7 +112,7 @@ multi_pair_invariant_objects(TrackedObjects, Objects) :-
     ;
         TrackedObjects = [tracked(_, _, FirstList)|_],
         length(FirstList, NPairs),
-        include([tracked(_, _, PL)]>>(length(PL, NPairs)), TrackedObjects, Objects)
+        include({NPairs}/[tracked(_, _, PL)]>>(length(PL, NPairs)), TrackedObjects, Objects)
     ).
 
 % multi_pair_role_objects(+TrackedObjects, -ContentObjs, -MarkerObjs)
@@ -197,7 +197,7 @@ multi_pair_appeared_objects(Pairs, Colors) :-
 % (i.e., every input has the same number of cells of that color).
 multi_pair_stable_color_objects(Pairs, Colors) :-
     multi_pair_universal_colors(Pairs, Universal),
-    include([Color]>>(multi_pair_stable_count_(Pairs, Color)), Universal, Colors).
+    include({Pairs}/[Color]>>(multi_pair_stable_count_(Pairs, Color)), Universal, Colors).
 
 % multi_pair_stable_count_/2: succeed if Color has same cell count in all inputs.
 multi_pair_stable_count_(Pairs, Color) :-

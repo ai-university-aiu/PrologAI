@@ -67,7 +67,7 @@ grid_query_row(Grid, R, Row) :-
 % Col is the Cth column of Grid, as a list of values top-to-bottom.
 grid_query_col(Grid, C, Col) :-
 % For each row, extract the Cth element.
-    maplist([Row, Cell]>>(nth0(C, Row, Cell)), Grid, Col).
+    maplist({C}/[Row, Cell]>>(nth0(C, Row, Cell)), Grid, Col).
 
 % grid_query_colors(+Grid, -Colors)
 % Colors is a sorted list of distinct color atoms in Grid.
@@ -111,7 +111,7 @@ grid_query_region_row_(Grid, C0, C1, R, Slice) :-
 % Enumerate column indices.
     numlist(C0, C1, ColIdxs),
 % Extract the cell at each column index.
-    maplist([Ci, Cell]>>(nth0(Ci, Row, Cell)), ColIdxs, Slice).
+    maplist({Row}/[Ci, Cell]>>(nth0(Ci, Row, Cell)), ColIdxs, Slice).
 
 % grid_query_diff(+Grid1, +Grid2, -Cells)
 % Cells is a list of r(R,C) positions where Grid1 and Grid2 have different values.

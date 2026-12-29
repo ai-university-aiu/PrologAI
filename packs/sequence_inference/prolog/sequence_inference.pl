@@ -105,23 +105,23 @@ sequence_inference_recolor_obj_(C1, C2, obj(C, Cells), Out) :-
 
 % sequence_inference_shift_obj_(+DR, +DC, +Obj, -Out): translate Obj's cells by (DR, DC).
 sequence_inference_shift_obj_(DR, DC, obj(Color, Cells), obj(Color, Shifted)) :-
-    maplist([r(R,C), r(R2,C2)]>>(R2 is R+DR, C2 is C+DC), Cells, Shifted).
+    maplist({DR,DC}/[r(R,C), r(R2,C2)]>>(R2 is R+DR, C2 is C+DC), Cells, Shifted).
 
 % sequence_inference_to_origin_obj_(+Obj, -Out): translate so minimum row and column are both 0.
 sequence_inference_to_origin_obj_(obj(Color, Cells), obj(Color, Moved)) :-
     findall(R, member(r(R,_), Cells), Rs), min_list(Rs, MinR),
     findall(C, member(r(_,C), Cells), Cs), min_list(Cs, MinC),
-    maplist([r(R,C), r(R2,C2)]>>(R2 is R-MinR, C2 is C-MinC), Cells, Moved).
+    maplist({MinR,MinC}/[r(R,C), r(R2,C2)]>>(R2 is R-MinR, C2 is C-MinC), Cells, Moved).
 
 % sequence_inference_reflect_h_(+Obj, -Out): reflect cells within the object's bounding box horizontally.
 sequence_inference_reflect_h_(obj(Color, Cells), obj(Color, Reflected)) :-
     findall(R, member(r(R,_), Cells), Rs), max_list(Rs, MaxR), min_list(Rs, MinR),
-    maplist([r(R,C), r(R2,C)]>>(R2 is MinR + MaxR - R), Cells, Reflected).
+    maplist({MaxR,MinR}/[r(R,C), r(R2,C)]>>(R2 is MinR + MaxR - R), Cells, Reflected).
 
 % sequence_inference_reflect_v_(+Obj, -Out): reflect cells within the object's bounding box vertically.
 sequence_inference_reflect_v_(obj(Color, Cells), obj(Color, Reflected)) :-
     findall(C, member(r(_,C), Cells), Cs), max_list(Cs, MaxC), min_list(Cs, MinC),
-    maplist([r(R,C), r(R,C2)]>>(C2 is MinC + MaxC - C), Cells, Reflected).
+    maplist({MaxC,MinC}/[r(R,C), r(R,C2)]>>(C2 is MinC + MaxC - C), Cells, Reflected).
 
 % sequence_inference_not_color_(+C, +Obj): succeed if Obj does NOT have color C.
 sequence_inference_not_color_(C, obj(ObjC, _)) :- ObjC \== C.

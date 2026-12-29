@@ -123,7 +123,7 @@ grid_spiral_write_spiral(Grid, Vals, Result) :-
     grid_spiral_dims_(Grid, H, W),
 % Build result: for each cell find its spiral index, fill if Vals has that index.
     grid_spiral_build_(H, W,
-        [R, C, V]>>(grid_spiral_cell_(Grid, R, C, Orig),
+        {Grid,Vals,Cells}/[R, C, V]>>(grid_spiral_cell_(Grid, R, C, Orig),
                     (nth0(Idx, Cells, R-C),
                      nth0(Idx, Vals, NewV) ->
                         V = NewV

@@ -63,7 +63,7 @@ grid_morph_dilate1_step_(Grid, FgColor, Result) :-
     grid_morph_dims_(Grid, H, W),
 % Build result: FgColor cells stay FgColor; non-FgColor adjacent to FgColor become FgColor.
     grid_morph_build_(H, W,
-        [R, C, V]>>(grid_morph_cell_(Grid, R, C, GV),
+        {Grid,FgColor}/[R, C, V]>>(grid_morph_cell_(Grid, R, C, GV),
                     (GV = FgColor -> V = FgColor
                     ; (once((grid_morph_nbr4_(R, C, NR, NC),
                               grid_morph_cell_(Grid, NR, NC, FgColor))) ->
@@ -79,7 +79,7 @@ grid_morph_erode1_step_(Grid, FgColor, BgColor, Result) :-
     grid_morph_dims_(Grid, H, W),
 % Build result: FgColor cells with any non-FgColor neighbor become BgColor; others keep value.
     grid_morph_build_(H, W,
-        [R, C, V]>>(grid_morph_cell_(Grid, R, C, GV),
+        {Grid,FgColor,BgColor}/[R, C, V]>>(grid_morph_cell_(Grid, R, C, GV),
                     (GV = FgColor ->
                         (once((grid_morph_nbr4_(R, C, NR, NC),
                                grid_morph_cell_(Grid, NR, NC, NV),
@@ -253,7 +253,7 @@ grid_morph_fill_holes(Grid, FgColor, BgColor, Result) :-
 % Build result: BgColor cells NOT in OpenBg become FgColor; everything else unchanged.
     grid_morph_dims_(Grid, H, W),
     grid_morph_build_(H, W,
-        [R, C, V]>>(grid_morph_cell_(Grid, R, C, GV),
+        {Grid,FgColor,BgColor,OpenBg}/[R, C, V]>>(grid_morph_cell_(Grid, R, C, GV),
                     (GV = BgColor ->
                         (memberchk(R-C, OpenBg) -> V = BgColor ; V = FgColor)
                     ;
@@ -310,7 +310,7 @@ grid_morph_remove_small(Grid, FgColor, BgColor, MinSize, Result) :-
     grid_morph_small_cells_(Grid, FgColor, AllFg, MinSize, [], SmallCells),
 % Build result: small-region cells become BgColor; others unchanged.
     grid_morph_build_(H, W,
-        [R, C, V]>>(grid_morph_cell_(Grid, R, C, GV),
+        {Grid,BgColor,SmallCells}/[R, C, V]>>(grid_morph_cell_(Grid, R, C, GV),
                     (memberchk(R-C, SmallCells) -> V = BgColor ; V = GV)),
         Result).
 

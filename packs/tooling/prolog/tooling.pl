@@ -172,7 +172,7 @@ tooling_tool_select(Objective, Budget, Tool) :-
 % Define a clause for 'budget filter': succeed when the following conditions hold.
 budget_filter(max_failures(Max), Candidates, Allowed) :-
     % State a fact for 'include' with the arguments listed below.
-    include([Id]>>(
+    include({Max}/[Id]>>(
         % Continue the multi-line expression started above.
         tool_reliability(Id, _S, F),
         % Continue the multi-line expression started above.

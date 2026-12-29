@@ -53,7 +53,7 @@ grid_mask_build_(H, W, Goal, Grid) :-
 grid_mask_overlay(GridA, GridB, BgColor, _FgColor, Result) :-
     grid_mask_dims_(GridA, H, W),
     grid_mask_build_(H, W,
-        [R, C, V]>>(grid_mask_cell_(GridB, R, C, VB),
+        {GridA,GridB,BgColor}/[R, C, V]>>(grid_mask_cell_(GridB, R, C, VB),
                     (VB \= BgColor -> V = VB ; grid_mask_cell_(GridA, R, C, V))),
         Result).
 
@@ -65,7 +65,7 @@ grid_mask_overlay(GridA, GridB, BgColor, _FgColor, Result) :-
 grid_mask_union(GridA, GridB, BgColor, Result) :-
     grid_mask_dims_(GridA, H, W),
     grid_mask_build_(H, W,
-        [R, C, V]>>(grid_mask_cell_(GridA, R, C, VA), grid_mask_cell_(GridB, R, C, VB),
+        {GridA,GridB,BgColor}/[R, C, V]>>(grid_mask_cell_(GridA, R, C, VA), grid_mask_cell_(GridB, R, C, VB),
                     (VA \= BgColor -> V = VA ;
                      VB \= BgColor -> V = VB ;
                      V = BgColor)),
@@ -77,7 +77,7 @@ grid_mask_union(GridA, GridB, BgColor, Result) :-
 grid_mask_intersect(GridA, GridB, BgColor, FgColor, Result) :-
     grid_mask_dims_(GridA, H, W),
     grid_mask_build_(H, W,
-        [R, C, V]>>(grid_mask_cell_(GridA, R, C, VA), grid_mask_cell_(GridB, R, C, VB),
+        {GridA,GridB,BgColor,FgColor}/[R, C, V]>>(grid_mask_cell_(GridA, R, C, VA), grid_mask_cell_(GridB, R, C, VB),
                     (VA \= BgColor, VB \= BgColor -> V = FgColor ; V = BgColor)),
         Result).
 
@@ -87,7 +87,7 @@ grid_mask_intersect(GridA, GridB, BgColor, FgColor, Result) :-
 grid_mask_difference(GridA, GridB, BgColor, BgOut, Result) :-
     grid_mask_dims_(GridA, H, W),
     grid_mask_build_(H, W,
-        [R, C, V]>>(grid_mask_cell_(GridA, R, C, VA), grid_mask_cell_(GridB, R, C, VB),
+        {GridA,GridB,BgColor,BgOut}/[R, C, V]>>(grid_mask_cell_(GridA, R, C, VA), grid_mask_cell_(GridB, R, C, VB),
                     (VB = BgColor -> V = VA ; V = BgOut)),
         Result).
 
@@ -97,7 +97,7 @@ grid_mask_difference(GridA, GridB, BgColor, BgOut, Result) :-
 grid_mask_invert(Grid, BgColor, FgColor, Result) :-
     grid_mask_dims_(Grid, H, W),
     grid_mask_build_(H, W,
-        [R, C, V]>>(grid_mask_cell_(Grid, R, C, VO),
+        {Grid,BgColor,FgColor}/[R, C, V]>>(grid_mask_cell_(Grid, R, C, VO),
                     (VO \= BgColor -> V = BgColor ; V = FgColor)),
         Result).
 
@@ -108,7 +108,7 @@ grid_mask_invert(Grid, BgColor, FgColor, Result) :-
 grid_mask_mask_apply(Grid, Mask, BgColor, FillColor, Result) :-
     grid_mask_dims_(Grid, H, W),
     grid_mask_build_(H, W,
-        [R, C, V]>>(grid_mask_cell_(Mask, R, C, VM),
+        {Grid,Mask,BgColor,FillColor}/[R, C, V]>>(grid_mask_cell_(Mask, R, C, VM),
                     (VM \= BgColor -> grid_mask_cell_(Grid, R, C, V) ; V = FillColor)),
         Result).
 
@@ -118,7 +118,7 @@ grid_mask_mask_apply(Grid, Mask, BgColor, FillColor, Result) :-
 grid_mask_extract(Grid, Cells, BgColor, Result) :-
     grid_mask_dims_(Grid, H, W),
     grid_mask_build_(H, W,
-        [R, C, V]>>(memberchk(R-C, Cells) -> grid_mask_cell_(Grid, R, C, V) ; V = BgColor),
+        {Grid,Cells,BgColor}/[R, C, V]>>(memberchk(R-C, Cells) -> grid_mask_cell_(Grid, R, C, V) ; V = BgColor),
         Result).
 
 % grid_mask_stamp(+Grid, +Stamp, +OriginR, +OriginC, -Result)
@@ -129,7 +129,7 @@ grid_mask_stamp(Grid, Stamp, OR, OC, Result) :-
     grid_mask_dims_(Grid, H, W),
     grid_mask_dims_(Stamp, SH, SW),
     grid_mask_build_(H, W,
-        [R, C, V]>>(SR is R - OR, SC is C - OC,
+        {Grid,Stamp,OR,OC,SH,SW}/[R, C, V]>>(SR is R - OR, SC is C - OC,
                     (SR >= 0, SR < SH, SC >= 0, SC < SW ->
                         grid_mask_cell_(Stamp, SR, SC, V)
                     ;
@@ -182,7 +182,7 @@ grid_mask_paste(Grid, Patch, R0, C0, BgColor, Result) :-
     grid_mask_dims_(Grid, H, W),
     grid_mask_dims_(Patch, _PH, _PW),
     grid_mask_build_(H, W,
-        [R, C, V]>>(PR is R - R0, PC is C - C0,
+        {Grid,Patch,R0,C0,BgColor}/[R, C, V]>>(PR is R - R0, PC is C - C0,
                     (PR >= 0, PC >= 0,
                      catch(grid_mask_cell_(Patch, PR, PC, VP), _, fail),
                      VP \= BgColor ->
@@ -197,7 +197,7 @@ grid_mask_paste(Grid, Patch, R0, C0, BgColor, Result) :-
 grid_mask_border_mask(Grid, N, Mask) :-
     grid_mask_dims_(Grid, H, W),
     grid_mask_build_(H, W,
-        [R, C, V]>>((R < N ; R >= H - N ; C < N ; C >= W - N) ->
+        {N,H,W}/[R, C, V]>>((R < N ; R >= H - N ; C < N ; C >= W - N) ->
                         V = border
                     ;
                         V = interior),
@@ -210,6 +210,6 @@ grid_mask_border_mask(Grid, N, Mask) :-
 grid_mask_color_mask(Grid, Color, FgColor, Mask) :-
     grid_mask_dims_(Grid, H, W),
     grid_mask_build_(H, W,
-        [R, C, V]>>(grid_mask_cell_(Grid, R, C, GV),
+        {Grid,Color,FgColor}/[R, C, V]>>(grid_mask_cell_(Grid, R, C, GV),
                     (GV = Color -> V = FgColor ; V = bg)),
         Mask).

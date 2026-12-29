@@ -27,7 +27,7 @@ recur_arith(Start, Step, N, Seq) :-
 % Build index list 0 through N-1.
     N > 0, N1 is N - 1, numlist(0, N1, Idxs),
 % Each term V = Start + Idx * Step.
-    maplist([I, V]>>(V is Start + I * Step), Idxs, Seq).
+    maplist({Start,Step}/[I, V]>>(V is Start + I * Step), Idxs, Seq).
 
 % recur_check_step_: verify all consecutive pairs in List differ by exactly Step.
 recur_check_step_([_], _) :- !.
@@ -106,7 +106,7 @@ recur_next_repeat(Seq, N, Next) :-
     Offset is L mod P,
 % Generate N continuation values by cycling the unit from Offset.
     numlist(1, N, Idxs),
-    maplist([I, V]>>(Idx is (Offset + I - 1) mod P, nth0(Idx, Unit, V)), Idxs, Next).
+    maplist({Unit,P,Offset}/[I, V]>>(Idx is (Offset + I - 1) mod P, nth0(Idx, Unit, V)), Idxs, Next).
 
 % recur_extend_arith(+Seq, +N, -Extended, -Step): extend arithmetic Seq by N more terms.
 % Extended is Seq followed by the N continuation terms; Step is the detected difference.

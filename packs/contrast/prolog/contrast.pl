@@ -86,10 +86,10 @@ contrast_run_length_([H|T], [N-H|Rest]) :-
 contrast_apply_hyp_(InGrid, Map, OutGrid) :-
     length(InGrid, Rows), Rows1 is Rows - 1,
     numlist(0, Rows1, RowIdxs),
-    maplist([R-InRow, OutRow]>>(
+    maplist({InGrid,Map,OutGrid}/[R-InRow, OutRow]>>(
         nth0(R, InGrid, InRow),
         nth0(R, OutGrid, OutRow),
-        maplist([IV, OV]>>(
+        maplist({Map}/[IV, OV]>>(
             (member(cm(IV,NV), Map) -> OV = NV ; OV = IV)
         ), InRow, OutRow)
     ), RowIdxs-_Ignored, _Ignored2),
@@ -97,7 +97,7 @@ contrast_apply_hyp_(InGrid, Map, OutGrid) :-
     findall(ok,
         (member(R, RowIdxs),
          nth0(R, InGrid, InRow), nth0(R, OutGrid, OutRow),
-         maplist([IV, OV]>>(
+         maplist({Map}/[IV, OV]>>(
              (member(cm(IV,NV), Map) -> NV = OV ; IV = OV)
          ), InRow, OutRow)),
         Oks),

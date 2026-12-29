@@ -130,7 +130,7 @@ vector_symbolic_architecture_normalize(Vec, Norm) :-
     % If the condition above succeeded, perform the following action.
     ->  Norm = Vec
     % Otherwise (else branch), perform the following action.
-    ;   maplist([X, Y]>>(Y is X / Mag), Vec, Norm)
+    ;   maplist({Mag}/[X, Y]>>(Y is X / Mag), Vec, Norm)
     % Close the expression opened above.
     ).
 
@@ -156,7 +156,7 @@ vector_symbolic_architecture_embed(Term, Vec) :-
     % State a fact for 'numlist' with the arguments listed below.
     numlist(1, Dim, Indices),
     % State a fact for 'maplist' with the arguments listed below.
-    maplist([I, V]>>(
+    maplist({Seed}/[I, V]>>(
         % Continue the multi-line expression started above.
         H0 is (Seed xor (I * 2654435761)) /\ 0xFFFFFFFF,
         % Continue the multi-line expression started above.
@@ -321,9 +321,9 @@ vector_symbolic_architecture_circ_convolve(A, B, C) :-
     % State a fact for 'numlist' with the arguments listed below.
     numlist(0, N1, Ks),
     % State a fact for 'maplist' with the arguments listed below.
-    maplist([K, CK]>>(
+    maplist({A,B,N,Ks}/[K, CK]>>(
         % Continue the multi-line expression started above.
-        foldl([J, Acc, NAcc]>>(
+        foldl({A,B,N,K}/[J, Acc, NAcc]>>(
             % Continue the multi-line expression started above.
             nth0(J, A, AJ),
             % Continue the multi-line expression started above.

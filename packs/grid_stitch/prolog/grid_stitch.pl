@@ -121,7 +121,7 @@ grid_stitch_split_h(Grid, R, Top, Bottom) :-
 % C must be in [1, W-1].
 grid_stitch_split_v(Grid, C, Left, Right) :-
 % Split each row at column C.
-    maplist([Row, LRow, RRow]>>(length(LRow, C), append(LRow, RRow, Row)),
+    maplist({C}/[Row, LRow, RRow]>>(length(LRow, C), append(LRow, RRow, Row)),
             Grid, Left, Right).
 
 % grid_stitch_halves_h(+Grid, -Top, -Bottom)
@@ -206,7 +206,7 @@ grid_stitch_add_border(Grid, N, Color, Result) :-
     NewW is W + 2 * N,
 % Build result: border cells get Color, interior cells copy from Grid.
     grid_stitch_build_(NewH, NewW,
-        [R, C, V]>>(OR is R - N, OC is C - N,
+        {Grid,N,Color,H,W}/[R, C, V]>>(OR is R - N, OC is C - N,
                     (OR >= 0, OR < H, OC >= 0, OC < W ->
                         grid_stitch_cell_(Grid, OR, OC, V)
                     ;
@@ -225,5 +225,5 @@ grid_stitch_strip_border(Grid, N, Result) :-
     NewW is W - 2 * N,
 % Extract the interior sub-region.
     grid_stitch_build_(NewH, NewW,
-        [R, C, V]>>(OR is R + N, OC is C + N, grid_stitch_cell_(Grid, OR, OC, V)),
+        {Grid,N}/[R, C, V]>>(OR is R + N, OC is C + N, grid_stitch_cell_(Grid, OR, OC, V)),
         Result).

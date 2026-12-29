@@ -79,7 +79,7 @@ prologai_dict_put(Ref, Key, Value) :-
     % Remove a single matching fact or rule from the runtime knowledge base.
     retract(prologai_dict_store(Ref, Pairs)),
     % Check that 'exclude([K-_]>>(K' is structurally identical to 'Key), Pairs, Pruned)'.
-    exclude([K-_]>>(K == Key), Pairs, Pruned),
+    exclude({Key}/[K-_]>>(K == Key), Pairs, Pruned),
     % Add a new fact or rule to the runtime knowledge base.
     assertz(prologai_dict_store(Ref, [Key-Value | Pruned])).
 
@@ -107,7 +107,7 @@ prologai_dict_cut(Ref, Key) :-
     % Remove a single matching fact or rule from the runtime knowledge base.
     retract(prologai_dict_store(Ref, Pairs)),
     % Check that 'exclude([K-_]>>(K' is structurally identical to 'Key), Pairs, NewPairs)'.
-    exclude([K-_]>>(K == Key), Pairs, NewPairs),
+    exclude({Key}/[K-_]>>(K == Key), Pairs, NewPairs),
     % Add a new fact or rule to the runtime knowledge base.
     assertz(prologai_dict_store(Ref, NewPairs)).
 
@@ -123,7 +123,7 @@ prologai_enumeration_create(Name, Keys, _Opts) :-
     % Remove all matching facts from the runtime knowledge base.
     retractall(prologai_enum_entry(Name, _, _)),
     % State a fact for 'foldl' with the arguments listed below.
-    foldl([Key, Idx, Idx1]>>(
+    foldl({Name}/[Key, Idx, Idx1]>>(
         % Continue the multi-line expression started above.
         assertz(prologai_enum_entry(Name, Key, Idx)),
         % Continue the multi-line expression started above.

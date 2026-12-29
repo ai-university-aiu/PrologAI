@@ -85,7 +85,7 @@ window_count4(Grid, R, C, Val, N) :-
     % Get all 4-connected neighbors.
     window_neighbors4(Grid, R, C, Ns),
     % Filter to those matching Val.
-    include([_-_-V]>>(V == Val), Ns, Matches),
+    include({Val}/[_-_-V]>>(V == Val), Ns, Matches),
     % Count the matches.
     length(Matches, N).
 
@@ -95,7 +95,7 @@ window_count8(Grid, R, C, Val, N) :-
     % Get all 8-connected neighbors.
     window_neighbors8(Grid, R, C, Ns),
     % Filter to those matching Val.
-    include([_-_-V]>>(V == Val), Ns, Matches),
+    include({Val}/[_-_-V]>>(V == Val), Ns, Matches),
     % Count the matches.
     length(Matches, N).
 
@@ -109,10 +109,10 @@ window_extract(Grid, R0, C0, H, W, Sub) :-
     WM1 is W - 1,
     numlist(0, WM1, DCs),
     % Build each sub-row by extracting W cells starting at C0.
-    maplist([DR, SubRow]>>(
+    maplist({Grid,R0,C0,DCs}/[DR, SubRow]>>(
         RR is R0 + DR,
         nth0(RR, Grid, GRow),
-        maplist([DC, V]>>(CC is C0 + DC, nth0(CC, GRow, V)), DCs, SubRow)
+        maplist({C0,GRow}/[DC, V]>>(CC is C0 + DC, nth0(CC, GRow, V)), DCs, SubRow)
     ), DRs, Sub).
 
 % window_slide(+Grid, +H, +W, -Windows)
@@ -233,8 +233,8 @@ window_convolve(Grid, Kernel, Grid2) :-
       OutWM1 is OutW - 1,
       numlist(0, OutHM1, RIdxs),
       numlist(0, OutWM1, CIdxs),
-      maplist([R0, OutRow]>>(
-          maplist([C0, Val]>>(
+      maplist({Grid,Kernel,KH,KW,CIdxs}/[R0, OutRow]>>(
+          maplist({Grid,Kernel,KH,KW,R0}/[C0, Val]>>(
               window_extract(Grid, R0, C0, KH, KW, Sub),
               window_dot_(Sub, Kernel, Val)
           ), CIdxs, OutRow)

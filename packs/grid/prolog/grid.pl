@@ -274,8 +274,8 @@ grid_rotate90(Grid, Grid2) :-
     numlist(0, NR1, NRs),
     numlist(0, NC1, NCs),
     % Build each row of the rotated grid.
-    maplist([NR, Row]>>(
-        maplist([NC, Color]>>(
+    maplist({Grid,NewCols,NCs}/[NR, Row]>>(
+        maplist({Grid,NewCols,NR}/[NC, Color]>>(
             OldR is NewCols - 1 - NC,
             OldC is NR,
             grid_cell(Grid, OldR, OldC, Color)
@@ -314,7 +314,7 @@ grid_reflect_d1(Grid, Grid2) :-
     % Build column-index list.
     numlist(0, Cols1, ColIds),
     % Each column of Grid becomes a row of Grid2.
-    maplist([C, Col]>>(grid_col(Grid, C, Col)), ColIds, Grid2).
+    maplist({Grid}/[C, Col]>>(grid_col(Grid, C, Col)), ColIds, Grid2).
 
 % grid_reflect_d2(+Grid, -Grid2): anti-diagonal flip.
 grid_reflect_d2(Grid, Grid2) :-
@@ -334,8 +334,8 @@ grid_translate(Grid, DR, DC, Background, Grid2) :-
     numlist(0, R1, RIds),
     numlist(0, C1, CIds),
     % Build the translated grid.
-    maplist([R, Row]>>(
-        maplist([C, Color]>>(
+    maplist({Grid,DR,DC,Background,Rows,Cols,CIds}/[R, Row]>>(
+        maplist({Grid,DR,DC,Background,Rows,Cols,R}/[C, Color]>>(
             OldR is R - DR,
             OldC is C - DC,
             ( OldR >= 0, OldR < Rows, OldC >= 0, OldC < Cols ->
@@ -353,8 +353,8 @@ grid_crop(Grid, R0, C0, R1, C1, Grid2) :-
     numlist(R0, R1, RIds),
     numlist(C0, C1, CIds),
     % Extract each cell in the crop rectangle.
-    maplist([R, Row]>>(
-        maplist([C, Color]>>(grid_cell(Grid, R, C, Color)), CIds, Row)
+    maplist({Grid,CIds}/[R, Row]>>(
+        maplist({Grid,R}/[C, Color]>>(grid_cell(Grid, R, C, Color)), CIds, Row)
     ), RIds, Grid2).
 
 % grid_overlay(+Base, +Patch, +DR, +DC, -Grid2): overlay Patch onto Base at offset.
@@ -370,8 +370,8 @@ grid_overlay(Base, Patch, DR, DC, Grid2) :-
     numlist(0, BR1, RIds),
     numlist(0, BC1, CIds),
     % Build the result grid.
-    maplist([R, Row]>>(
-        maplist([C, Color]>>(
+    maplist({Base,Patch,DR,DC,PRows,PCols,CIds}/[R, Row]>>(
+        maplist({Base,Patch,DR,DC,PRows,PCols,R}/[C, Color]>>(
             PR is R - DR,
             PC is C - DC,
             ( PR >= 0, PR < PRows, PC >= 0, PC < PCols,
@@ -443,7 +443,7 @@ grid_fill(Grid, R, C, Color, Grid2) :-
     member(Comp, Components),
     member(r(R,C), Comp),
     % Replace every cell in the component with the new color.
-    foldl([Cell, G0, G1]>>(
+    foldl({Color}/[Cell, G0, G1]>>(
         Cell = r(CR,CC),
         grid_set_cell(G0, CR, CC, Color, G1)
     ), Comp, Grid, Grid2).

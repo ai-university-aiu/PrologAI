@@ -158,7 +158,7 @@ grid_segment_panels(Grid, Color, Panels) :-
 % Split into horizontal row segments.
     grid_segment_split_h(Grid, Color, RowSegs),
 % For each row segment, split vertically to get a row of panels.
-    maplist([Seg, SubPanels]>>(grid_segment_split_v(Seg, Color, SubPanels)), RowSegs, Panel2D),
+    maplist({Color}/[Seg, SubPanels]>>(grid_segment_split_v(Seg, Color, SubPanels)), RowSegs, Panel2D),
 % Flatten one level to get a single list.
     append(Panel2D, Panels).
 

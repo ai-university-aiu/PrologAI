@@ -156,7 +156,7 @@ grid_color_recolor(Grid, OldColor, NewColor, Result) :-
     grid_color_dims_(Grid, H, W),
 % Build result: substitute OldColor with NewColor, keep others unchanged.
     grid_color_build_(H, W,
-        [R, C, V]>>(grid_color_cell_(Grid, R, C, GV),
+        {Grid,OldColor,NewColor}/[R, C, V]>>(grid_color_cell_(Grid, R, C, GV),
                     (GV = OldColor -> V = NewColor ; V = GV)),
         Result).
 
@@ -168,7 +168,7 @@ grid_color_color_map(Grid, Map, Result) :-
     grid_color_dims_(Grid, H, W),
 % For each cell, look up its color in Map; use mapped color or keep original.
     grid_color_build_(H, W,
-        [R, C, V]>>(grid_color_cell_(Grid, R, C, GV),
+        {Grid,Map}/[R, C, V]>>(grid_color_cell_(Grid, R, C, GV),
                     (member(GV-NV, Map) -> V = NV ; V = GV)),
         Result).
 
@@ -180,7 +180,7 @@ grid_color_threshold(Grid, Colors, FgColor, BgColor, Result) :-
     grid_color_dims_(Grid, H, W),
 % Build binary result using membership test.
     grid_color_build_(H, W,
-        [R, C, V]>>(grid_color_cell_(Grid, R, C, GV),
+        {Grid,Colors,FgColor,BgColor}/[R, C, V]>>(grid_color_cell_(Grid, R, C, GV),
                     (memberchk(GV, Colors) -> V = FgColor ; V = BgColor)),
         Result).
 

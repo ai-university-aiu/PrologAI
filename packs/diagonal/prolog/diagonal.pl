@@ -71,18 +71,18 @@ diagonal_diag_cells_(NR, NC, Offset, Cells) :-
 % Enumerate all possible row indices.
     (NR > 0 -> NR1 is NR - 1, numlist(0, NR1, AllR) ; AllR = []),
 % Keep only rows where the corresponding column is in bounds.
-    include([R]>>(C is R + Offset, C >= 0, C < NC), AllR, ValidR),
+    include({NC,Offset}/[R]>>(C is R + Offset, C >= 0, C < NC), AllR, ValidR),
 % Build R-C pairs.
-    maplist([R, R-C]>>(C is R + Offset), ValidR, Cells).
+    maplist({Offset}/[R, R-C]>>(C is R + Offset), ValidR, Cells).
 
 % diagonal_anti_diag_cells_: collect valid (R-C) pairs for the anti-diagonal where R+C = Sum.
 diagonal_anti_diag_cells_(NR, NC, Sum, Cells) :-
 % Enumerate all possible row indices.
     (NR > 0 -> NR1 is NR - 1, numlist(0, NR1, AllR) ; AllR = []),
 % Keep only rows where the corresponding column is in bounds.
-    include([R]>>(C is Sum - R, C >= 0, C < NC), AllR, ValidR),
+    include({NC,Sum}/[R]>>(C is Sum - R, C >= 0, C < NC), AllR, ValidR),
 % Build R-C pairs.
-    maplist([R, R-C]>>(C is Sum - R), ValidR, Cells).
+    maplist({Sum}/[R, R-C]>>(C is Sum - R), ValidR, Cells).
 
 % diagonal_main_diag(+Grid, -Diag): values on the main diagonal (cells where R == C).
 % Diag is a list of cell values along the main diagonal, from top-left to bottom-right.
@@ -91,7 +91,7 @@ diagonal_main_diag(Grid, Diag) :-
     diagonal_dims_(Grid, NR, NC),
     diagonal_diag_cells_(NR, NC, 0, Cells),
 % Extract the value at each (R,C) pair.
-    maplist([R-C, V]>>(diagonal_cell_at_(Grid, R, C, V)), Cells, Diag).
+    maplist({Grid}/[R-C, V]>>(diagonal_cell_at_(Grid, R, C, V)), Cells, Diag).
 
 % diagonal_anti_diag(+Grid, -Diag): values on the main anti-diagonal (R + C = NC - 1).
 % The main anti-diagonal passes through the top-right corner (0, NC-1).
@@ -101,7 +101,7 @@ diagonal_anti_diag(Grid, Diag) :-
     diagonal_dims_(Grid, NR, NC),
     Sum is NC - 1,
     diagonal_anti_diag_cells_(NR, NC, Sum, Cells),
-    maplist([R-C, V]>>(diagonal_cell_at_(Grid, R, C, V)), Cells, Diag).
+    maplist({Grid}/[R-C, V]>>(diagonal_cell_at_(Grid, R, C, V)), Cells, Diag).
 
 % diagonal_nth_diag(+Grid, +N, -Diag): values on the N-th diagonal, where C - R = N.
 % N = 0 is the main diagonal; N > 0 is above and to the right; N < 0 is below.
@@ -110,7 +110,7 @@ diagonal_nth_diag(Grid, N, Diag) :-
     diagonal_dims_(Grid, NR, NC),
     diagonal_diag_cells_(NR, NC, N, Cells),
 % Extract values.
-    maplist([R-C, V]>>(diagonal_cell_at_(Grid, R, C, V)), Cells, Diag).
+    maplist({Grid}/[R-C, V]>>(diagonal_cell_at_(Grid, R, C, V)), Cells, Diag).
 
 % diagonal_nth_anti_diag(+Grid, +N, -Diag): values on the N-th anti-diagonal, where R + C = N.
 % N = 0 is the top-left corner; N = NR+NC-2 is the bottom-right corner.
@@ -119,7 +119,7 @@ diagonal_nth_anti_diag(Grid, N, Diag) :-
     diagonal_dims_(Grid, NR, NC),
     diagonal_anti_diag_cells_(NR, NC, N, Cells),
 % Extract values.
-    maplist([R-C, V]>>(diagonal_cell_at_(Grid, R, C, V)), Cells, Diag).
+    maplist({Grid}/[R-C, V]>>(diagonal_cell_at_(Grid, R, C, V)), Cells, Diag).
 
 % diagonal_all_diags(+Grid, -Diags): list of all diagonals sorted by C-R offset.
 % Diags is a list of lists; the N-th element is the diagonal where C-R = Offset.
@@ -130,7 +130,7 @@ diagonal_all_diags(Grid, Diags) :-
     MinOff is -(NR - 1), MaxOff is NC - 1,
     (MinOff =< MaxOff -> numlist(MinOff, MaxOff, Offsets) ; Offsets = []),
 % Extract each diagonal in offset order.
-    maplist([Off, Diag]>>(diagonal_nth_diag(Grid, Off, Diag)), Offsets, Diags).
+    maplist({Grid}/[Off, Diag]>>(diagonal_nth_diag(Grid, Off, Diag)), Offsets, Diags).
 
 % diagonal_all_anti_diags(+Grid, -ADiags): list of all anti-diagonals sorted by R+C sum.
 % ADiags is a list of lists; the N-th element is the anti-diagonal where R+C = N.
@@ -141,7 +141,7 @@ diagonal_all_anti_diags(Grid, ADiags) :-
     MaxSum is NR + NC - 2,
     (MaxSum >= 0 -> numlist(0, MaxSum, Sums) ; Sums = []),
 % Extract each anti-diagonal in sum order.
-    maplist([Sum, Diag]>>(diagonal_nth_anti_diag(Grid, Sum, Diag)), Sums, ADiags).
+    maplist({Grid}/[Sum, Diag]>>(diagonal_nth_anti_diag(Grid, Sum, Diag)), Sums, ADiags).
 
 % diagonal_fill_main(+Grid, +Color, -Result): fill the main diagonal with Color.
 diagonal_fill_main(Grid, Color, Result) :-

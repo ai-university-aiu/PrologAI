@@ -500,6 +500,8 @@ PrologAI is defined by six companion volumes:
 
 **Prerequisite:** [SWI-Prolog 9.0.4+](https://www.swi-prolog.org/download/stable)
 
+**SWI-Prolog 11:** checked on 11.0.4 on 2026-12-29 (full ARC-AGI-1 400/400 and ARC-AGI-2 120/120). Every lambda that uses an outer value must declare it, as in `{Grid}/[Row]>>Body`.
+
 No large language model (LLM) required.
 
 No pretraining required.
