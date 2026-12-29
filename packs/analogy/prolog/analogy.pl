@@ -159,7 +159,7 @@ analogy_normalize_shape(Cells, NormCells) :-
     min_list(Rs, MinR),
     min_list(Cs, MinC),
     % Translate every cell by (-MinR, -MinC).
-    maplist([r(R,C), r(NR,NC)]>>(NR is R - MinR, NC is C - MinC), Cells, Shifted),
+    maplist({MinR,MinC}/[r(R,C), r(NR,NC)]>>(NR is R - MinR, NC is C - MinC), Cells, Shifted),
     % Sort to get a canonical representation.
     sort(Shifted, NormCells).
 
@@ -200,7 +200,7 @@ analogy_shape_isometry(Cells, identity, Cells2) :-
 analogy_shape_isometry(Cells, rot90, Cells2) :-
     % 90 CW: (R, C) -> (C, MaxR - R) where MaxR is the bounding box height - 1.
     analogy_shape_bbox(Cells, _, r(MaxR,_)),
-    maplist([r(R,C), r(C, NR)]>>(NR is MaxR - R), Cells, Rotated),
+    maplist({MaxR}/[r(R,C), r(C, NR)]>>(NR is MaxR - R), Cells, Rotated),
     analogy_normalize_shape(Rotated, Cells2).
 analogy_shape_isometry(Cells, rot180, Cells2) :-
     % 180: apply rot90 twice.
@@ -214,12 +214,12 @@ analogy_shape_isometry(Cells, rot270, Cells2) :-
 analogy_shape_isometry(Cells, ref_h, Cells2) :-
     % Reflect across horizontal axis: (R, C) -> (MaxR - R, C).
     analogy_shape_bbox(Cells, _, r(MaxR,_)),
-    maplist([r(R,C), r(NR,C)]>>(NR is MaxR - R), Cells, Reflected),
+    maplist({MaxR}/[r(R,C), r(NR,C)]>>(NR is MaxR - R), Cells, Reflected),
     analogy_normalize_shape(Reflected, Cells2).
 analogy_shape_isometry(Cells, ref_v, Cells2) :-
     % Reflect across vertical axis: (R, C) -> (R, MaxC - C).
     analogy_shape_bbox(Cells, _, r(_,MaxC)),
-    maplist([r(R,C), r(R,NC)]>>(NC is MaxC - C), Cells, Reflected),
+    maplist({MaxC}/[r(R,C), r(R,NC)]>>(NC is MaxC - C), Cells, Reflected),
     analogy_normalize_shape(Reflected, Cells2).
 analogy_shape_isometry(Cells, ref_d1, Cells2) :-
     % Transpose (main diagonal): (R, C) -> (C, R).

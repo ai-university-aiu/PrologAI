@@ -68,8 +68,8 @@ label_pairs_to_grid_(NRows, NCols, LabelPairs, Bg, LabelGrid) :-
     NRowsM1 is NRows - 1, NColsM1 is NCols - 1,
     numlist(0, NRowsM1, RowIdxs), numlist(0, NColsM1, ColIdxs),
     % For each cell: look up its label or use Bg if not found.
-    maplist([RI, Row]>>(
-        maplist([CI, V]>>(
+    maplist({Bg,Lookup,ColIdxs}/[RI, Row]>>(
+        maplist({Bg,Lookup,RI}/[CI, V]>>(
             (member(RI-CI-LV, Lookup) -> V = LV ; V = Bg)
         ), ColIdxs, Row)
     ), RowIdxs, LabelGrid).
@@ -137,7 +137,7 @@ label_sizes_all(LabelGrid, Bg, Sizes) :-
     ), LabelsDup),
     sort(LabelsDup, Labels),
     % Compute the size for each unique label.
-    maplist([L, L-S]>>(label_size_of(LabelGrid, L, S)), Labels, Sizes).
+    maplist({LabelGrid}/[L, L-S]>>(label_size_of(LabelGrid, L, S)), Labels, Sizes).
 
 % label_bbox_of(+LabelGrid, +Label, -TopLeft, -BottomRight): bounding box corners of label.
 % TopLeft = R0-C0 (min row, min col); BottomRight = R1-C1 (max row, max col).
@@ -170,8 +170,8 @@ label_neighbors_of(LabelGrid, Label, Bg, NeighborLabels) :-
 % label_fill_label(+LabelGrid, +Label, +Val, -Grid): replace every cell of Label with Val.
 label_fill_label(LabelGrid, Label, Val, Grid) :-
     % Map over every cell: replace Label with Val, leave others unchanged.
-    maplist([Row, NewRow]>>(
-        maplist([V, NV]>>(V == Label -> NV = Val ; NV = V), Row, NewRow)
+    maplist({Label,Val}/[Row, NewRow]>>(
+        maplist({Label,Val}/[V, NV]>>(V == Label -> NV = Val ; NV = V), Row, NewRow)
     ), LabelGrid, Grid).
 
 % label_max_size_label_(+Sizes, -BestLabel): BestLabel has the greatest size in Sizes list.
@@ -202,8 +202,8 @@ label_keep_largest(Grid, Bg, Result) :-
         % Identify the label with the most cells.
         label_max_size_label_(Sizes, BigLabel),
         % Rebuild: preserve original Grid values where label matches, else Bg.
-        maplist([GRow, LRow, RRow]>>(
-            maplist([GV, LV, RV]>>(
+        maplist({Bg,BigLabel}/[GRow, LRow, RRow]>>(
+            maplist({Bg,BigLabel}/[GV, LV, RV]>>(
                 LV == BigLabel -> RV = GV ; RV = Bg
             ), GRow, LRow, RRow)
         ), Grid, LabelGrid, Result)
@@ -215,11 +215,11 @@ label_remove_small(Grid, Bg, MinSize, Result) :-
     label_label(Grid, Bg, LabelGrid),
     label_sizes_all(LabelGrid, Bg, Sizes),
     % Collect labels large enough to keep.
-    include([_-S]>>(S >= MinSize), Sizes, KeptSizes),
+    include({MinSize}/[_-S]>>(S >= MinSize), Sizes, KeptSizes),
     findall(L, member(L-_, KeptSizes), KeptLabels),
     % Rebuild: keep original value for cells in kept labels; Bg otherwise.
-    maplist([GRow, LRow, RRow]>>(
-        maplist([GV, LV, RV]>>(
+    maplist({Bg,KeptLabels}/[GRow, LRow, RRow]>>(
+        maplist({Bg,KeptLabels}/[GV, LV, RV]>>(
             (member(LV, KeptLabels) -> RV = GV ; RV = Bg)
         ), GRow, LRow, RRow)
     ), Grid, LabelGrid, Result).
@@ -229,8 +229,8 @@ label_remove_small(Grid, Bg, MinSize, Result) :-
 label_color_labels(LabelGrid, Bg, Colors, Grid) :-
     % Compute the palette size for modular index wrapping.
     length(Colors, NColors),
-    maplist([Row, NewRow]>>(
-        maplist([LV, NV]>>(
+    maplist({Bg,Colors,NColors}/[Row, NewRow]>>(
+        maplist({Bg,Colors,NColors}/[LV, NV]>>(
             (LV == Bg ->
                 NV = Bg
             ;
@@ -243,16 +243,16 @@ label_color_labels(LabelGrid, Bg, Colors, Grid) :-
 % label_merge_two(+LabelGrid, +L1, +L2, -NewGrid): merge label L2 into L1 (L2 cells become L1).
 label_merge_two(LabelGrid, L1, L2, NewGrid) :-
     % Replace all occurrences of L2 with L1 throughout the grid.
-    maplist([Row, NewRow]>>(
-        maplist([V, NV]>>(V == L2 -> NV = L1 ; NV = V), Row, NewRow)
+    maplist({L1,L2}/[Row, NewRow]>>(
+        maplist({L1,L2}/[V, NV]>>(V == L2 -> NV = L1 ; NV = V), Row, NewRow)
     ), LabelGrid, NewGrid).
 
 % label_select_label(+Grid, +LabelGrid, +Label, -Result): extract original values for Label cells.
 % Result[R][C] = Grid[R][C] where LabelGrid[R][C] = Label; 0 elsewhere.
 label_select_label(Grid, LabelGrid, Label, Result) :-
     % Keep Grid value where LabelGrid matches, zero out all other cells.
-    maplist([GRow, LRow, RRow]>>(
-        maplist([GV, LV, RV]>>(
+    maplist({Label}/[GRow, LRow, RRow]>>(
+        maplist({Label}/[GV, LV, RV]>>(
             LV == Label -> RV = GV ; RV = 0
         ), GRow, LRow, RRow)
     ), Grid, LabelGrid, Result).

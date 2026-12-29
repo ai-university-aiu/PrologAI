@@ -214,7 +214,7 @@ hash_project(Term, Dim, Vector) :-
     % State a fact for 'numlist' with the arguments listed below.
     numlist(1, Dim, Indices),
     % State a fact for 'maplist' with the arguments listed below.
-    maplist([I, V]>>(
+    maplist({Seed}/[I, V]>>(
         % Continue the multi-line expression started above.
         Code is (Seed * 1000003 + I * 31337) mod 65536,
         % Continue the multi-line expression started above.
@@ -228,6 +228,6 @@ hash_project(Term, Dim, Vector) :-
     % If the condition above succeeded, perform the following action.
     ->  Vector = Raw
     % Otherwise (else branch), perform the following action.
-    ;   maplist([X, N]>>(N is X / Mag), Raw, Vector)
+    ;   maplist({Mag}/[X, N]>>(N is X / Mag), Raw, Vector)
     % Close the expression opened above.
     ).

@@ -77,7 +77,7 @@ count_tally_(C, Tallies0, Tallies) :-
 % count_extract_col_: internal helper to extract column C from Grid as a list of values.
 count_extract_col_(Grid, C, Col) :-
 % For each row take the element at index C.
-    maplist([Row, V]>>(nth0(C, Row, V)), Grid, Col).
+    maplist({C}/[Row, V]>>(nth0(C, Row, V)), Grid, Col).
 
 % count_by_value(+List, +V, -N): count occurrences of value V in a flat list.
 % Uses unification; works for any value type.
@@ -134,7 +134,7 @@ count_min_color(Grid, Color) :-
 % count_color_rows(+Grid, +Color, -N): number of rows that contain Color.
 count_color_rows(Grid, Color, N) :-
 % Keep only rows in which Color is a member.
-    include([Row]>>(member(Color, Row)), Grid, Matching),
+    include({Color}/[Row]>>(member(Color, Row)), Grid, Matching),
 % The count is the number of matching rows.
     length(Matching, N).
 
@@ -144,7 +144,7 @@ count_color_cols(Grid, Color, N) :-
     count_grid_dims_(Grid, _, Cols),
     (Cols > 0 -> Cols1 is Cols - 1, numlist(0, Cols1, ColIds) ; ColIds = []),
 % Keep only column indices in which Color appears.
-    include([C]>>(count_extract_col_(Grid, C, Col), member(Color, Col)), ColIds, Matching),
+    include({Grid,Color}/[C]>>(count_extract_col_(Grid, C, Col), member(Color, Col)), ColIds, Matching),
 % The count is the number of matching column indices.
     length(Matching, N).
 

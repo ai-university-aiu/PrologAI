@@ -26,7 +26,7 @@
 % permute_col_: extract column C from Grid as a list of values (top to bottom).
 permute_col_(Grid, C, Col) :-
 % For each row in Grid, take the Cth element.
-    maplist([Row, V]>>(nth0(C, Row, V)), Grid, Col).
+    maplist({C}/[Row, V]>>(nth0(C, Row, V)), Grid, Col).
 
 % permute_first_row_idx_: find the 0-based index of the first row in Grid
 % that equals TargetRow. Fails if no matching row exists.
@@ -46,14 +46,14 @@ permute_first_col_idx_(Grid, TargetCol, I) :-
 % to index permutation Perm. Result[i] = Grid[Perm[i]].
 permute_permute_rows(Grid, Perm, Result) :-
 % For each index I in Perm, retrieve row I from Grid.
-    maplist([I, Row]>>(nth0(I, Grid, Row)), Perm, Result).
+    maplist({Grid}/[I, Row]>>(nth0(I, Grid, Row)), Perm, Result).
 
 % permute_permute_cols(+Grid, +Perm, -Result): reorder columns of Grid according
 % to index permutation Perm. Result column j = Grid column Perm[j].
 permute_permute_cols(Grid, Perm, Result) :-
 % For each row, reorder its cells by Perm.
-    maplist([GRow, ResRow]>>(
-        maplist([C, Val]>>(nth0(C, GRow, Val)), Perm, ResRow)
+    maplist({Perm}/[GRow, ResRow]>>(
+        maplist({GRow}/[C, Val]>>(nth0(C, GRow, Val)), Perm, ResRow)
     ), Grid, Result).
 
 % permute_swap_rows(+Grid, +R1, +R2, -Result): exchange rows R1 and R2 in Grid.
@@ -63,7 +63,7 @@ permute_swap_rows(Grid, R1, R2, Result) :-
     nth0(R2, Grid, RowB),
 % Build the result by substituting RowB at R1 and RowA at R2.
     length(Grid, NR), NR1 is NR - 1, numlist(0, NR1, Idxs),
-    maplist([I, Row]>>(
+    maplist({Grid,R1,R2,RowA,RowB}/[I, Row]>>(
         (I == R1 -> Row = RowB ; I == R2 -> Row = RowA ; nth0(I, Grid, Row))
     ), Idxs, Result).
 
@@ -71,7 +71,7 @@ permute_swap_rows(Grid, R1, R2, Result) :-
 permute_swap_cols(Grid, C1, C2, Result) :-
 % Compute a permutation that swaps C1 and C2 and leaves others unchanged.
     Grid = [FR|_], length(FR, NC), NC1 is NC - 1, numlist(0, NC1, Idxs),
-    maplist([I, J]>>(
+    maplist({C1,C2}/[I, J]>>(
         (I == C1 -> J = C2 ; I == C2 -> J = C1 ; J = I)
     ), Idxs, Perm),
 % Apply the column permutation.
@@ -107,7 +107,7 @@ permute_cycle_cols(Grid, N, Result) :-
     ;
         Split is NC - Shift,
 % For each row, split into left and right then recombine with right first.
-        maplist([Row, ResRow]>>(
+        maplist({Split}/[Row, ResRow]>>(
             length(LeftPart, Split),
             append(LeftPart, RightPart, Row),
             append(RightPart, LeftPart, ResRow)
@@ -127,7 +127,7 @@ permute_find_row_perm(Grid1, Grid2, Perm) :-
 permute_find_col_perm(Grid1, Grid2, Perm) :-
 % Extract all columns from Grid2 as lists.
     Grid2 = [FR2|_], length(FR2, NC2), NC2_1 is NC2 - 1, numlist(0, NC2_1, ColIdxs2),
-    maplist([C, Col]>>(permute_col_(Grid2, C, Col)), ColIdxs2, Cols2),
+    maplist({Grid2}/[C, Col]>>(permute_col_(Grid2, C, Col)), ColIdxs2, Cols2),
 % For each column of Grid2, find its first matching column index in Grid1.
     maplist(permute_first_col_idx_(Grid1), Cols2, Perm).
 
@@ -142,13 +142,13 @@ permute_sort_rows(Grid, Sorted) :-
 permute_sort_cols(Grid, Sorted) :-
 % Extract all columns as lists.
     Grid = [FR|_], length(FR, NC), NC1 is NC - 1, numlist(0, NC1, ColIdxs),
-    maplist([C, Col]>>(permute_col_(Grid, C, Col)), ColIdxs, Cols),
+    maplist({Grid}/[C, Col]>>(permute_col_(Grid, C, Col)), ColIdxs, Cols),
 % Sort the column list lexicographically.
     msort(Cols, SortedCols),
 % Reconstruct the grid from sorted columns.
     length(Grid, NR), NR1 is NR - 1, numlist(0, NR1, RowIdxs),
-    maplist([R, ResRow]>>(
-        maplist([Col, V]>>(nth0(R, Col, V)), SortedCols, ResRow)
+    maplist({SortedCols}/[R, ResRow]>>(
+        maplist({R}/[Col, V]>>(nth0(R, Col, V)), SortedCols, ResRow)
     ), RowIdxs, Sorted).
 
 % permute_insert_row(+Grid, +R, +NewRow, -Result): insert NewRow before position R.
@@ -171,7 +171,7 @@ permute_delete_row(Grid, R, Result) :-
 % NewCol must be a list with one value per row.
 permute_insert_col(Grid, C, NewCol, Result) :-
 % For each row and corresponding column value, split and insert.
-    maplist([Row, NewVal, ResRow]>>(
+    maplist({C}/[Row, NewVal, ResRow]>>(
         length(Prefix, C),
         append(Prefix, Suffix, Row),
         append(Prefix, [NewVal|Suffix], ResRow)
@@ -181,4 +181,4 @@ permute_insert_col(Grid, C, NewCol, Result) :-
 % Fails if C is out of range for any row.
 permute_delete_col(Grid, C, Result) :-
 % For each row, remove the element at index C using nth0/4.
-    maplist([Row, ResRow]>>(nth0(C, Row, _, ResRow)), Grid, Result).
+    maplist({C}/[Row, ResRow]>>(nth0(C, Row, _, ResRow)), Grid, Result).

@@ -185,7 +185,7 @@ grid_edge_edge_grid(Grid, FgColor, EdgeColor, Result) :-
     grid_edge_dims_(Grid, H, W),
 % Build result: edge cells get EdgeColor; others keep original value.
     grid_edge_build_(H, W,
-        [R, C, V]>>(grid_edge_cell_(Grid, R, C, GV),
+        {Grid,EdgeColor,Edges}/[R, C, V]>>(grid_edge_cell_(Grid, R, C, GV),
                     (memberchk(R-C, Edges) -> V = EdgeColor ; V = GV)),
         Result).
 
@@ -282,7 +282,7 @@ grid_edge_transition_map(Grid, Result) :-
     grid_edge_dims_(Grid, H, W),
 % Build result where each cell value is the neighbor-diff count.
     grid_edge_build_(H, W,
-        [R, C, V]>>(grid_edge_cell_(Grid, R, C, GV),
+        {Grid}/[R, C, V]>>(grid_edge_cell_(Grid, R, C, GV),
                     findall(1,
                         (grid_edge_nbr4_(R, C, NR, NC),
                          grid_edge_cell_(Grid, NR, NC, NV),

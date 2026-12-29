@@ -157,7 +157,7 @@ signal_row_profile(Grid, R, Values) :-
 % column C (0-based) of Grid, from row 0 to the last row.
 signal_col_profile(Grid, C, Values) :-
 % Extract the Cth element from each row.
-    maplist([Row, V]>>(nth0(C, Row, V)), Grid, Values).
+    maplist({C}/[Row, V]>>(nth0(C, Row, V)), Grid, Values).
 
 % signal_cross_profile(+Grid, +R, +C, -RowVals, -ColVals): RowVals is the list
 % of values in row R; ColVals is the list of values in column C. Together they

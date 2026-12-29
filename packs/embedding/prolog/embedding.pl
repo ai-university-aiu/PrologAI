@@ -397,7 +397,7 @@ char_ngram_features(Word, N, Features) :-
     % State a fact for 'numlist' with the arguments listed below.
     numlist(1, N, Dims),
     % State a fact for 'maplist' with the arguments listed below.
-    maplist([D, F]>>(
+    maplist({Chars,L1}/[D, F]>>(
         % Continue the multi-line expression started above.
         I is ((D - 1) mod L1) + 1,
         % Continue the multi-line expression started above.
@@ -424,7 +424,7 @@ normalize_vector(V, NV) :-
     % If the condition above succeeded, perform the following action.
     ->  Mag is sqrt(SS),
         % Continue the multi-line expression started above.
-        maplist([X, Y]>>(Y is X / Mag), Floats, NV)
+        maplist({Mag}/[X, Y]>>(Y is X / Mag), Floats, NV)
     % Otherwise (else branch), perform the following action.
     ;   NV = Floats
     % Close the expression opened above.

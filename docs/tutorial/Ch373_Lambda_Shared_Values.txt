@@ -1,0 +1,7 @@
+Chapter 373: Say What a Lambda Shares - Declaring Outer Values
+
+Plain-language idea. A lambda is a small unnamed rule written inside a larger one. When it uses a value that the larger rule already knows, say so: write the value in curly brackets in front of the lambda.
+
+Write {Limit}/[X]>>(X > Limit), not [X]>>(X > Limit).
+
+SWI-Prolog 11 builds a helper rule for each lambda ahead of time, and the helper receives only the parameters and the declared values. An undeclared value arrives empty, which can give wrong answers or a search that never ends. Do not declare a name that the lambda uses only for itself, because declaring it would make every element share one value.

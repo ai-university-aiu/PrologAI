@@ -49,7 +49,7 @@ cluster_euclidean_sq(R1, C1, R2, C2, DSq) :-
 % Near is the sublist of Cells whose Chebyshev distance to (R,C) is at most D.
 cluster_within(R, C, D, Cells, Near) :-
 % Keep each cell whose Chebyshev distance is within the radius.
-    include([Cell]>>(Cell = CR-CC, Dist is max(abs(CR-R), abs(CC-C)), Dist =< D), Cells, Near).
+    include({R,C,D}/[Cell]>>(Cell = CR-CC, Dist is max(abs(CR-R), abs(CC-C)), Dist =< D), Cells, Near).
 
 % cluster_nearest_helper_: fold helper for finding the nearest cell. If-then-else for determinism.
 cluster_nearest_helper_(_, _, [], _, BestCell, BestCell) :- !.
@@ -111,7 +111,7 @@ cluster_all_pairs_([], []) :- !.
 cluster_all_pairs_([_], []) :- !.
 cluster_all_pairs_([H|T], Pairs) :-
 % Pair H with each element of T.
-    maplist([X, P]>>(P = H-X), T, HPs),
+    maplist({H}/[X, P]>>(P = H-X), T, HPs),
 % Recurse for remaining pairs.
     cluster_all_pairs_(T, RestPs),
     append(HPs, RestPs, Pairs).
@@ -143,19 +143,19 @@ cluster_spread(Cells, DR, DC) :-
 % Colors is a sorted list of distinct values; Groups[i] is the sublist of Cells with Colors[i].
 cluster_group_by_color(Grid, Cells, Colors, Groups) :-
 % Get the grid color for each cell.
-    maplist([Cell, Color]>>(Cell = CR-CC, nth0(CR, Grid, Row), nth0(CC, Row, Color)), Cells, CellColors),
+    maplist({Grid}/[Cell, Color]>>(Cell = CR-CC, nth0(CR, Grid, Row), nth0(CC, Row, Color)), Cells, CellColors),
 % Distinct colors in sorted order.
     sort(CellColors, Colors),
 % For each color, collect matching cells.
-    maplist([Clr, Grp]>>(
-        include([Cell]>>(Cell = CR2-CC2, nth0(CR2, Grid, Row2), nth0(CC2, Row2, Clr)), Cells, Grp)
+    maplist({Grid,Cells}/[Clr, Grp]>>(
+        include({Grid,Clr}/[Cell]>>(Cell = CR2-CC2, nth0(CR2, Grid, Row2), nth0(CC2, Row2, Clr)), Cells, Grp)
     ), Colors, Groups).
 
 % cluster_sort_by_dist(+R, +C, +Cells, -Sorted): sort Cells by Chebyshev distance to (R,C).
 % Ties preserve the original relative order (keysort is stable).
 cluster_sort_by_dist(R, C, Cells, Sorted) :-
 % Pair each cell with its Chebyshev distance.
-    maplist([Cell, Dist-Cell]>>(Cell = CR-CC, Dist is max(abs(CR-R), abs(CC-C))), Cells, Pairs),
+    maplist({R,C}/[Cell, Dist-Cell]>>(Cell = CR-CC, Dist is max(abs(CR-R), abs(CC-C))), Cells, Pairs),
 % Sort by distance key (stable).
     keysort(Pairs, SortedPairs),
 % Extract cells from sorted pairs.
@@ -207,4 +207,4 @@ cluster_farthest_pair(Cells, Cell1, Cell2) :-
 % cluster_cells_in_band(+R1, +R2, +C1, +C2, +Cells, -Band): filter Cells to those
 % whose row is in [R1,R2] and column is in [C1,C2]. Inclusive on all sides.
 cluster_cells_in_band(R1, R2, C1, C2, Cells, Band) :-
-    include([Cell]>>(Cell = CR-CC, R1 =< CR, CR =< R2, C1 =< CC, CC =< C2), Cells, Band).
+    include({R1,R2,C1,C2}/[Cell]>>(Cell = CR-CC, R1 =< CR, CR =< R2, C1 =< CC, CC =< C2), Cells, Band).

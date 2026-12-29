@@ -57,7 +57,7 @@ rectangle_cells(R1, C1, R2, C2, Cells) :-
 % Generate all column indices.
     numlist(C1, C2, Cols),
 % For each row, build a row of R-C pairs.
-    maplist([R, RowCells]>>(maplist([C, RC]>>(RC = R-C), Cols, RowCells)), Rows, Rows2D),
+    maplist({Cols}/[R, RowCells]>>(maplist({R}/[C, RC]>>(RC = R-C), Cols, RowCells)), Rows, Rows2D),
 % Flatten the list-of-row-lists into one flat list.
     append(Rows2D, Cells).
 
@@ -67,10 +67,10 @@ rectangle_cells(R1, C1, R2, C2, Cells) :-
 rectangle_border(R1, C1, R2, C2, Cells) :-
 % Top row: row R1, all columns.
     numlist(C1, C2, TopCols),
-    maplist([C, RC]>>(RC = R1-C), TopCols, Top),
+    maplist({R1}/[C, RC]>>(RC = R1-C), TopCols, Top),
 % Bottom row: row R2, all columns (only if R2 > R1).
     (R2 > R1 ->
-        maplist([C, RC]>>(RC = R2-C), TopCols, Bot)
+        maplist({R2}/[C, RC]>>(RC = R2-C), TopCols, Bot)
     ;
         Bot = []
     ),
@@ -78,7 +78,7 @@ rectangle_border(R1, C1, R2, C2, Cells) :-
     (R2 - R1 > 1 ->
         R1i is R1 + 1, R2i is R2 - 1,
         numlist(R1i, R2i, InnerRows),
-        maplist([R, RC]>>(RC = R-C1), InnerRows, Left)
+        maplist({C1}/[R, RC]>>(RC = R-C1), InnerRows, Left)
     ;
         Left = []
     ),
@@ -86,7 +86,7 @@ rectangle_border(R1, C1, R2, C2, Cells) :-
     (R2 - R1 > 1, C2 > C1 ->
         R1j is R1 + 1, R2j is R2 - 1,
         numlist(R1j, R2j, InnerRowsR),
-        maplist([R, RC]>>(RC = R-C2), InnerRowsR, Right)
+        maplist({C2}/[R, RC]>>(RC = R-C2), InnerRowsR, Right)
     ;
         Right = []
     ),

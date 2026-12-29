@@ -145,7 +145,7 @@ grid_delta_apply_delta(G1, G2, G3, Result) :-
     grid_delta_dims_(G3, H, W),
 % Build result by applying delta to G3.
     grid_delta_build_(H, W,
-        [R, C, V]>>(grid_delta_cell_(G1, R, C, V1),
+        {G1,G2,G3}/[R, C, V]>>(grid_delta_cell_(G1, R, C, V1),
                     grid_delta_cell_(G2, R, C, V2),
                     grid_delta_cell_(G3, R, C, V3),
                     (V1 \= V2, V3 = V1 -> V = V2 ; V = V3)),
@@ -186,7 +186,7 @@ grid_delta_overlay(G1, G2, Marker, Result) :-
     grid_delta_dims_(G2, H, W),
 % Build result: use G2 where non-Marker, else G1.
     grid_delta_build_(H, W,
-        [R, C, V]>>(grid_delta_cell_(G2, R, C, V2),
+        {G1,G2,Marker}/[R, C, V]>>(grid_delta_cell_(G2, R, C, V2),
                     grid_delta_cell_(G1, R, C, V1),
                     (V2 \= Marker -> V = V2 ; V = V1)),
         Result).
@@ -199,7 +199,7 @@ grid_delta_invert_delta(G1, G2, Inverted) :-
     grid_delta_dims_(G2, H, W),
 % For each changed cell in G2, put back G1's value.
     grid_delta_build_(H, W,
-        [R, C, V]>>(grid_delta_cell_(G1, R, C, V1),
+        {G1,G2}/[R, C, V]>>(grid_delta_cell_(G1, R, C, V1),
                     grid_delta_cell_(G2, R, C, V2),
                     (V1 \= V2 -> V = V1 ; V = V2)),
         Inverted).

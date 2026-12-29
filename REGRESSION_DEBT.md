@@ -74,3 +74,4 @@ Each wave appends one row so the debt's size and age stay visible.
 | Wave 10 (Stages 1–9, Ledger closed) | mini ARC-AGI-1 40/40, ARC-AGI-2 12/12 each stage; **FULL ARC-AGI-1 400/400 and ARC-AGI-2 120/120 at wave end** — debt discharged | 2026-07-19 |
 | Causalontology 4.0.0 adoption (causal_core 1.1.0; conformance 137/137) | mini regression green: ARC-AGI-1 40/40, ARC-AGI-2 12/12 (10 percent spot-check; full regression deferred) — debt open again for this change | 2026-07-22 |
 | Causalontology 4.0.0 finishing pass (full regression run) | **FULL ARC-AGI-1 400/400 and ARC-AGI-2 120/120** (all 400 and all 120 task ids through the same solving core) — debt discharged for causal_core 1.1.0 | 2026-07-22 |
+| Lambda shared-variable declaration (SWI-Prolog 11.0.4) | **FULL ARC-AGI-1 400/400 and ARC-AGI-2 120/120**; mini 40/40 and 12/12 | 2026-12-29 |

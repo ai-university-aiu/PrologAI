@@ -57,9 +57,9 @@ region_extract_subgrid_(Grid, R0, R1, C0, C1, Region) :-
 % Build inclusive column index list.
     numlist(C0, C1, ColIdxs),
 % For each row, extract only the columns in ColIdxs.
-    maplist([R, Row]>>(
+    maplist({Grid,ColIdxs}/[R, Row]>>(
         nth0(R, Grid, GRow),
-        maplist([C, V]>>(nth0(C, GRow, V)), ColIdxs, Row)
+        maplist({GRow}/[C, V]>>(nth0(C, GRow, V)), ColIdxs, Row)
     ), RowIdxs, Region).
 
 % region_is_sep_row(+Grid, +R, +Sep): succeed if every cell in row R equals Sep.
@@ -72,7 +72,7 @@ region_is_sep_row(Grid, R, Sep) :-
 % region_is_sep_col(+Grid, +C, +Sep): succeed if every cell in column C equals Sep.
 region_is_sep_col(Grid, C, Sep) :-
 % For every row, the Cth cell must equal Sep.
-    maplist([Row]>>(nth0(C, Row, Sep)), Grid).
+    maplist({C,Sep}/[Row]>>(nth0(C, Row, Sep)), Grid).
 
 % region_sep_rows(+Grid, +Sep, -IdxList): sorted list of row indices where every cell equals Sep.
 region_sep_rows(Grid, Sep, IdxList) :-
@@ -81,7 +81,7 @@ region_sep_rows(Grid, Sep, IdxList) :-
     NR1 is NR - 1,
     numlist(0, NR1, AllRows),
 % Keep only rows that are entirely Sep.
-    include([R]>>(region_is_sep_row(Grid, R, Sep)), AllRows, IdxList).
+    include({Grid,Sep}/[R]>>(region_is_sep_row(Grid, R, Sep)), AllRows, IdxList).
 
 % region_sep_cols(+Grid, +Sep, -IdxList): sorted list of column indices where every cell equals Sep.
 region_sep_cols(Grid, Sep, IdxList) :-
@@ -91,7 +91,7 @@ region_sep_cols(Grid, Sep, IdxList) :-
     NC1 is NC - 1,
     numlist(0, NC1, AllCols),
 % Keep only columns that are entirely Sep.
-    include([C]>>(region_is_sep_col(Grid, C, Sep)), AllCols, IdxList).
+    include({Grid,Sep}/[C]>>(region_is_sep_col(Grid, C, Sep)), AllCols, IdxList).
 
 % region_spans_h(+Grid, +Sep, -Spans): row spans of non-separator horizontal sections.
 % Spans is a list of R0-R1 inclusive pairs, one per section, in order.
@@ -121,9 +121,9 @@ region_cut_h(Grid, Sep, Parts) :-
 % Find horizontal section spans.
     region_spans_h(Grid, Sep, Spans),
 % Extract each row span as a sub-grid.
-    maplist([R0-R1, Part]>>(
+    maplist({Grid}/[R0-R1, Part]>>(
         numlist(R0, R1, RowIdxs),
-        maplist([R, Row]>>(nth0(R, Grid, Row)), RowIdxs, Part)
+        maplist({Grid}/[R, Row]>>(nth0(R, Grid, Row)), RowIdxs, Part)
     ), Spans, Parts).
 
 % region_cut_v(+Grid, +Sep, -Parts): split Grid at separator columns.
@@ -136,11 +136,11 @@ region_cut_v(Grid, Sep, Parts) :-
     NR1 is NR - 1,
     numlist(0, NR1, RowIdxs),
 % Extract each column span as a sub-grid.
-    maplist([C0-C1, Part]>>(
+    maplist({Grid,RowIdxs}/[C0-C1, Part]>>(
         numlist(C0, C1, ColIdxs),
-        maplist([R, PartRow]>>(
+        maplist({Grid,ColIdxs}/[R, PartRow]>>(
             nth0(R, Grid, GRow),
-            maplist([C, V]>>(nth0(C, GRow, V)), ColIdxs, PartRow)
+            maplist({GRow}/[C, V]>>(nth0(C, GRow, V)), ColIdxs, PartRow)
         ), RowIdxs, Part)
     ), Spans, Parts).
 
@@ -150,7 +150,7 @@ region_sections(Grid, Sep, Matrix) :-
 % First cut horizontally to get horizontal strips.
     region_cut_h(Grid, Sep, HStrips),
 % Then cut each strip vertically to get the column sections.
-    maplist([Strip, VSections]>>(region_cut_v(Strip, Sep, VSections)), HStrips, Matrix).
+    maplist({Sep}/[Strip, VSections]>>(region_cut_v(Strip, Sep, VSections)), HStrips, Matrix).
 
 % region_section_h(+Grid, +Sep, +N, -Section): N-th horizontal section (1-indexed).
 % Fails if N is out of range.

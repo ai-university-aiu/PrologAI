@@ -324,7 +324,7 @@ prologai_cancel(TaskId) :-
 % Define a clause for 'pai scatter': succeed when the following conditions hold.
 prologai_scatter(Fn, Args, Results) :-
     % State the fact: maplist([Arg, Res]>>(call(Fn, Arg, Res)), Args, Results).
-    maplist([Arg, Res]>>(call(Fn, Arg, Res)), Args, Results).
+    maplist({Fn}/[Arg, Res]>>(call(Fn, Arg, Res)), Args, Results).
 
 % Define a clause for 'pai critical': succeed when the following conditions hold.
 prologai_critical(MutexName, Goal) :-

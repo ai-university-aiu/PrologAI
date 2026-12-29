@@ -44,7 +44,7 @@ trace_runs_row(Row, Bg, Runs) :-
 % trace_spans_h(+Grid, +Bg, -Spans): Spans[I] is the run list for row I of Grid.
 trace_spans_h(Grid, Bg, Spans) :-
     % Apply trace_runs_row to each row of the grid.
-    maplist([Row, Runs]>>(trace_runs_row(Row, Bg, Runs)), Grid, Spans).
+    maplist({Bg}/[Row, Runs]>>(trace_runs_row(Row, Bg, Runs)), Grid, Spans).
 
 % trace_transpose_(+Grid, -Transposed): private transpose helper (shared with other packs).
 trace_transpose_([], []) :- !.
@@ -52,13 +52,13 @@ trace_transpose_(Grid, Transposed) :-
     % Extract each column as a row in the transposed grid.
     Grid = [FR|_], length(FR, NCols), NColsM1 is NCols - 1,
     numlist(0, NColsM1, CIdxs),
-    maplist([CI, Col]>>(maplist([Row, V]>>(nth0(CI, Row, V)), Grid, Col)), CIdxs, Transposed).
+    maplist({Grid}/[CI, Col]>>(maplist({CI}/[Row, V]>>(nth0(CI, Row, V)), Grid, Col)), CIdxs, Transposed).
 
 % trace_spans_v(+Grid, +Bg, -Spans): Spans[J] is the run list for column J of Grid.
 trace_spans_v(Grid, Bg, Spans) :-
     % Transpose so columns become rows, then apply row-span logic.
     trace_transpose_(Grid, T),
-    maplist([Col, Runs]>>(trace_runs_row(Col, Bg, Runs)), T, Spans).
+    maplist({Bg}/[Col, Runs]>>(trace_runs_row(Col, Bg, Runs)), T, Spans).
 
 % trace_ray_h(+Grid, +R, +C, +Dir, +Bg, -HR-HC): cast horizontal ray from (R,C) in Dir (+1/-1).
 trace_ray_h(Grid, R, C, Dir, Bg, R-HC) :-
@@ -120,7 +120,7 @@ trace_line_v(C, R0, R1, Cells) :-
 % trace_path_vals(+Grid, +Cells, -Vals): Vals[I] is the grid value at Cells[I].
 trace_path_vals(Grid, Cells, Vals) :-
     % Extract the value at each R-C position in the path.
-    maplist([R-C, V]>>(nth0(R, Grid, Row), nth0(C, Row, V)), Cells, Vals).
+    maplist({Grid}/[R-C, V]>>(nth0(R, Grid, Row), nth0(C, Row, V)), Cells, Vals).
 
 % trace_set_cell_(+Grid, +R, +C, +Val, -Result): private; set Grid[R][C] = Val.
 trace_set_cell_(Grid, R, C, Val, Result) :-
@@ -130,9 +130,9 @@ trace_set_cell_(Grid, R, C, Val, Result) :-
     numlist(0, NRowsM1, RowIdxs),
     numlist(0, NColsM1, ColIdxs),
     % For each row: update target row, copy others unchanged.
-    maplist([RI, OldRow, NewRow]>>(
+    maplist({R,C,Val,ColIdxs}/[RI, OldRow, NewRow]>>(
         (RI =:= R ->
-            maplist([CI, OC, NC]>>(CI =:= C -> NC = Val ; NC = OC), ColIdxs, OldRow, NewRow)
+            maplist({C,Val}/[CI, OC, NC]>>(CI =:= C -> NC = Val ; NC = OC), ColIdxs, OldRow, NewRow)
         ;
             NewRow = OldRow
         )
@@ -141,7 +141,7 @@ trace_set_cell_(Grid, R, C, Val, Result) :-
 % trace_draw_path(+Grid, +Cells, +Val, -Result): paint Val at every R-C cell in Cells.
 trace_draw_path(Grid, Cells, Val, Result) :-
     % Fold over the cell list, stamping Val at each position.
-    foldl([R-C, Acc, NAcc]>>(trace_set_cell_(Acc, R, C, Val, NAcc)), Cells, Grid, Result).
+    foldl({Val}/[R-C, Acc, NAcc]>>(trace_set_cell_(Acc, R, C, Val, NAcc)), Cells, Grid, Result).
 
 % trace_bbox_border_cell_(+R0,+C0,+R1,+C1,?R,?C): enumerates border cells of rectangle.
 trace_bbox_border_cell_(R0, C0, R1, C1, R, C) :-

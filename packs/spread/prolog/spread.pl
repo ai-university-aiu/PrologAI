@@ -50,7 +50,7 @@ spread_bg4unvis_(R, C, NR, NC, Grid, Bg, Vis, Nbrs) :-
 % Get all candidate 4-neighbors.
     spread_4candidates_(R, C, NR, NC, Cands),
 % Keep only those that are background color and not yet visited.
-    include([N]>>(
+    include({Grid,Bg,Vis}/[N]>>(
         N = NbR-NbC,
         nth0(NbR, Grid, Row), nth0(NbC, Row, Val),
         Val =:= Bg,
@@ -101,7 +101,7 @@ spread_dist_map(Grid, R, C, Bg, DistMap) :-
 spread_dist_multi(Grid, Seeds, Bg, DistMap) :-
     spread_dims_(Grid, NR, NC),
 % Filter seeds to those that are actually Bg.
-    include([S]>>(spread_cell_val_(Grid, S, V), V =:= Bg), Seeds, BgSeeds),
+    include({Grid,Bg}/[S]>>(spread_cell_val_(Grid, S, V), V =:= Bg), Seeds, BgSeeds),
 % Build initial queue entries (all seeds at distance 0).
     maplist(spread_make_bfs1_(0), BgSeeds, InitQueue),
 % Run BFS starting with all seeds as visited.
@@ -131,7 +131,7 @@ spread_path_exists(Grid, R1, C1, R2, C2, Bg) :-
 spread_ring(Grid, R, C, Bg, D, Cells) :-
     spread_dist_map(Grid, R, C, Bg, DistMap),
 % Filter to cells with distance exactly D.
-    include([Pair]>>(Pair = _-PD, PD =:= D), DistMap, Filtered),
+    include({D}/[Pair]>>(Pair = _-PD, PD =:= D), DistMap, Filtered),
 % Extract cell coordinates and sort.
     maplist([Pair, Cell]>>(Pair = Cell-_), Filtered, CellsUnsorted),
     sort(CellsUnsorted, Cells).
@@ -141,7 +141,7 @@ spread_ring(Grid, R, C, Bg, D, Cells) :-
 spread_zone(Grid, R, C, Bg, MaxD, Cells) :-
     spread_dist_map(Grid, R, C, Bg, DistMap),
 % Filter to cells within MaxD.
-    include([Pair]>>(Pair = _-PD, PD =< MaxD), DistMap, Filtered),
+    include({MaxD}/[Pair]>>(Pair = _-PD, PD =< MaxD), DistMap, Filtered),
 % Extract cell coordinates and sort.
     maplist([Pair, Cell]>>(Pair = Cell-_), Filtered, CellsUnsorted),
     sort(CellsUnsorted, Cells).
@@ -229,7 +229,7 @@ spread_spread_color(Grid, Color, Bg, MaxD, Out) :-
 % Vis initialised to Seeds so they are never revisited as Bg neighbors.
         spread_bfs_single_(InitQueue, Grid, Bg, NR, NC, Seeds, [], RawMap),
 % Keep only newly reached Bg cells (D > 0 excludes the Color seeds at dist 0).
-        include([Pair]>>(Pair = _-D, D =< MaxD, D > 0), RawMap, InRange),
+        include({MaxD}/[Pair]>>(Pair = _-D, D =< MaxD, D > 0), RawMap, InRange),
 % Extract just the cell coordinates.
         maplist([Pair, Cell]>>(Pair = Cell-_), InRange, ToColor),
 % Paint those cells with Color.
@@ -282,7 +282,7 @@ spread_bfs_voronoi_([bfs2(Cell, D, Seed)|Rest], Grid, Bg, NR, NC, Vis0, Acc0, Re
 spread_voronoi(Grid, Seeds, Bg, Assignment) :-
     spread_dims_(Grid, NR, NC),
 % Filter seeds to Bg cells only.
-    include([S]>>(spread_cell_val_(Grid, S, V), V =:= Bg), Seeds, BgSeeds),
+    include({Grid,Bg}/[S]>>(spread_cell_val_(Grid, S, V), V =:= Bg), Seeds, BgSeeds),
 % Assign 1-based indices to the Bg seeds.
     length(BgSeeds, NSeed),
     (NSeed > 0 -> numlist(1, NSeed, Idxs) ; Idxs = []),

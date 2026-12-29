@@ -71,7 +71,7 @@ enclosure_bfs_bg_([], _, _, _, _, Vis, Vis) :- !.
 enclosure_bfs_bg_([Cell|Rest], Grid, Bg, NR, NC, Vis0, Result) :-
     Cell = CR-CC,
     enclosure_4candidates_(CR, CC, NR, NC, Cands),
-    include([N]>>(
+    include({Grid,Bg,Vis0}/[N]>>(
         N = NbR-NbC,
         nth0(NbR, Grid, Row), nth0(NbC, Row, Val),
         Val =:= Bg,
@@ -100,7 +100,7 @@ enclosure_comp_bfs_([], _, _, _, Acc, Acc) :- !.
 enclosure_comp_bfs_([Cell|Rest], NR, NC, Avail, Vis0, Result) :-
     Cell = CR-CC,
     enclosure_4candidates_(CR, CC, NR, NC, Cands),
-    include([N]>>(member(N, Avail), \+ member(N, Vis0)), Cands, Nbrs),
+    include({Avail,Vis0}/[N]>>(member(N, Avail), \+ member(N, Vis0)), Cands, Nbrs),
     append(Rest, Nbrs, Queue1),
     append(Vis0, Nbrs, Vis1),
     enclosure_comp_bfs_(Queue1, NR, NC, Avail, Vis1, Result).
@@ -210,7 +210,7 @@ enclosure_fill_hole(Grid, Bg, R, C, Color, Out) :-
 enclosure_boundary_cells(Grid, Color, Cells) :-
     enclosure_dims_(Grid, NR, NC),
     enclosure_all_color_(Grid, Color, ColorCells),
-    include([Cell]>>(
+    include({Grid,Color,NR,NC}/[Cell]>>(
         Cell = CR-CC,
         enclosure_4candidates_(CR, CC, NR, NC, Nbrs),
         (length(Nbrs, 4) ->
@@ -230,7 +230,7 @@ enclosure_boundary_cells(Grid, Color, Cells) :-
 enclosure_interior_cells(Grid, Color, Cells) :-
     enclosure_dims_(Grid, NR, NC),
     enclosure_all_color_(Grid, Color, ColorCells),
-    include([Cell]>>(
+    include({Grid,Color,NR,NC}/[Cell]>>(
         Cell = CR-CC,
         enclosure_4candidates_(CR, CC, NR, NC, Nbrs),
         length(Nbrs, 4),

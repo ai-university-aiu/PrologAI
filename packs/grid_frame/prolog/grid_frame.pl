@@ -115,7 +115,7 @@ grid_frame_peel(Grid, Inner) :-
     H1 is H - 2, W1 is W - 2,
 % Build inner grid by shifting indices by 1.
     grid_frame_build_(H1, W1,
-        [R, C, V]>>(R1 is R + 1, C1 is C + 1, grid_frame_cell_(Grid, R1, C1, V)),
+        {Grid}/[R, C, V]>>(R1 is R + 1, C1 is C + 1, grid_frame_cell_(Grid, R1, C1, V)),
         Inner).
 
 % grid_frame_all_frames(+Grid, -Frames)
@@ -157,7 +157,7 @@ grid_frame_set_frame(Grid, D, Color, Result) :-
     grid_frame_dims_(Grid, H, W),
 % Build result: replace depth-D cells, keep others.
     grid_frame_build_(H, W,
-        [R, C, V]>>(grid_frame_depth_(H, W, R, C, Dep),
+        {Grid,D,Color,H,W}/[R, C, V]>>(grid_frame_depth_(H, W, R, C, Dep),
                     grid_frame_cell_(Grid, R, C, Orig),
                     (Dep =:= D -> V = Color ; V = Orig)),
         Result).
@@ -187,7 +187,7 @@ grid_frame_fill_frames(Grid, Colors, Result) :-
     grid_frame_dims_(Grid, H, W),
 % Build result: for each cell, use Colors[depth] if available.
     grid_frame_build_(H, W,
-        [R, C, V]>>(grid_frame_depth_(H, W, R, C, D),
+        {Grid,Colors,H,W}/[R, C, V]>>(grid_frame_depth_(H, W, R, C, D),
                     grid_frame_cell_(Grid, R, C, Orig),
                     (nth0(D, Colors, FillColor) -> V = FillColor ; V = Orig)),
         Result).

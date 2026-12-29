@@ -207,7 +207,7 @@ test('AC-LG-039: detect_legend legend is separated from content') :-
     G = [[0,0,0,5],[1,1,1,0],[1,1,1,0],[0,0,0,0]],
     legend_detect_legend(G, 0, Legend),
     legend_all_regions(G, 0, AllRegions),
-    include([R]>>(R \= Legend, legend_region_area(R, A), A > 1), AllRegions, ContentRegions),
+    include({Legend}/[R]>>(R \= Legend, legend_region_area(R, A), A > 1), AllRegions, ContentRegions),
     (ContentRegions = [] -> true ;
         forall(member(CR, ContentRegions), legend_separated(Legend, CR))
     ).

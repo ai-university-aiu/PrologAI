@@ -69,7 +69,7 @@ line_hline(R, C1, C2, Cells) :-
 % Generate all column indices in this range.
     numlist(Lo, Hi, Cols),
 % Build R-C pairs; unify RC to R-C deterministically.
-    maplist([C, RC]>>(RC = R-C), Cols, Cells).
+    maplist({R}/[C, RC]>>(RC = R-C), Cols, Cells).
 
 % line_vline(+C, +R1, +R2, -Cells): cells on the vertical segment from (R1,C) to (R2,C).
 % Cells are R-C pairs in order from min(R1,R2) to max(R1,R2).
@@ -79,7 +79,7 @@ line_vline(C, R1, R2, Cells) :-
 % Generate all row indices in this range.
     numlist(Lo, Hi, Rows),
 % Build R-C pairs; unify RC to R-C deterministically.
-    maplist([R, RC]>>(RC = R-C), Rows, Cells).
+    maplist({C}/[R, RC]>>(RC = R-C), Rows, Cells).
 
 % line_diag_step_: compute the unit step for a 45-degree diagonal.
 % Steps are (1,1), (1,-1), (-1,1), or (-1,-1) depending on direction.
@@ -174,11 +174,11 @@ line_gap(R1, C1, R2, C2, Gap) :-
     (R1 =:= R2 ->
 % Horizontal gap: all columns strictly between C1 and C2.
         Lo is min(C1,C2)+1, Hi is max(C1,C2)-1,
-        (Lo =< Hi -> numlist(Lo, Hi, Cols), maplist([C, RC]>>(RC = R1-C), Cols, Gap) ; Gap = [])
+        (Lo =< Hi -> numlist(Lo, Hi, Cols), maplist({R1}/[C, RC]>>(RC = R1-C), Cols, Gap) ; Gap = [])
     ; C1 =:= C2 ->
 % Vertical gap: all rows strictly between R1 and R2.
         Lo is min(R1,R2)+1, Hi is max(R1,R2)-1,
-        (Lo =< Hi -> numlist(Lo, Hi, Rows), maplist([R, RC]>>(RC = R-C1), Rows, Gap) ; Gap = [])
+        (Lo =< Hi -> numlist(Lo, Hi, Rows), maplist({C1}/[R, RC]>>(RC = R-C1), Rows, Gap) ; Gap = [])
     ; C1-R1 =:= C2-R2 ->
 % Diagonal gap: step from (R1,C1) towards (R2,C2), exclude endpoints.
         DR is sign(R2-R1), DC is sign(C2-C1),

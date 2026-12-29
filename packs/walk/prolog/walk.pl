@@ -66,7 +66,7 @@ walk_zigzag_scan(Grid, Cells) :-
     NR1 is NR - 1,
     % Build a cell list for each row then concatenate.
     numlist(0, NR1, RowIdxs),
-    maplist([R, RowCells]>>(walk_zigzag_row_(R, NC, RowCells)), RowIdxs, AllRows),
+    maplist({NC}/[R, RowCells]>>(walk_zigzag_row_(R, NC, RowCells)), RowIdxs, AllRows),
     append(AllRows, Cells).
 
 % walk_diag_scan(+Grid, -Cells): cells grouped by main diagonal (D = C - R).
@@ -78,14 +78,14 @@ walk_diag_scan(Grid, Cells) :-
     DMin is -NR1, DMax is NC1,
     % Collect diagonals in order.
     numlist(DMin, DMax, Diags),
-    maplist([D, DiagCells]>>(
+    maplist({NR1,NC1}/[D, DiagCells]>>(
         % Row range for this diagonal.
         RMin is max(0, -D), RMax is min(NR1, NC1 - D),
         (RMin > RMax ->
             DiagCells = []
         ;
             numlist(RMin, RMax, Rs),
-            maplist([R, R-C]>>(C is R + D), Rs, DiagCells)
+            maplist({D}/[R, R-C]>>(C is R + D), Rs, DiagCells)
         )
     ), Diags, AllDiags),
     % Flatten diagonal lists into one list.
@@ -100,14 +100,14 @@ walk_antidiag_scan(Grid, Cells) :-
     DMax is NR1 + NC1,
     % Collect anti-diagonals in order.
     numlist(0, DMax, Diags),
-    maplist([D, DiagCells]>>(
+    maplist({NR1,NC1}/[D, DiagCells]>>(
         % Row range for this anti-diagonal.
         RMin is max(0, D - NC1), RMax is min(NR1, D),
         (RMin > RMax ->
             DiagCells = []
         ;
             numlist(RMin, RMax, Rs),
-            maplist([R, R-C]>>(C is D - R), Rs, DiagCells)
+            maplist({D}/[R, R-C]>>(C is D - R), Rs, DiagCells)
         )
     ), Diags, AllDiags),
     % Flatten anti-diagonal lists into one list.
@@ -188,7 +188,7 @@ walk_diag_extract(Grid, D, Vals) :-
         Vals = []
     ;
         numlist(RMin, RMax, Rs),
-        maplist([R, V]>>(C is R + D, nth0(R, Grid, Row), nth0(C, Row, V)), Rs, Vals)
+        maplist({Grid,D}/[R, V]>>(C is R + D, nth0(R, Grid, Row), nth0(C, Row, V)), Rs, Vals)
     ).
 
 % walk_antidiag_extract(+Grid, +D, -Vals): values on anti-diagonal D (D = R + C).
@@ -203,7 +203,7 @@ walk_antidiag_extract(Grid, D, Vals) :-
         Vals = []
     ;
         numlist(RMin, RMax, Rs),
-        maplist([R, V]>>(C is D - R, nth0(R, Grid, Row), nth0(C, Row, V)), Rs, Vals)
+        maplist({Grid,D}/[R, V]>>(C is D - R, nth0(R, Grid, Row), nth0(C, Row, V)), Rs, Vals)
     ).
 
 % walk_diag_of(+R-C, -D): main diagonal index D = C - R for cell (R,C).
@@ -222,7 +222,7 @@ walk_antidiag_of(R-C, D) :-
 % Vals[i] = Grid[Cells[i].R][Cells[i].C] for each cell in the list.
 walk_cells_to_vals(Grid, Cells, Vals) :-
     % Map each R-C position to its grid value.
-    maplist([R-C, V]>>(nth0(R, Grid, Row), nth0(C, Row, V)), Cells, Vals).
+    maplist({Grid}/[R-C, V]>>(nth0(R, Grid, Row), nth0(C, Row, V)), Cells, Vals).
 
 % walk_set_cell_(+Grid, +R, +C, +V, -Result): set one cell in a grid.
 % Uses append/3 to split and reassemble rows and columns.

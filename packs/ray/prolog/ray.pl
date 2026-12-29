@@ -190,7 +190,7 @@ ray_los_cells(_, R1, C1, R2, C2, Cells) :-
         Lo is min(C1, C2) + 1, Hi is max(C1, C2) - 1,
         (Lo =< Hi ->
             numlist(Lo, Hi, Cols),
-            maplist([C, RC]>>(RC = R1-C), Cols, Cells)
+            maplist({R1}/[C, RC]>>(RC = R1-C), Cols, Cells)
         ;
             Cells = []
         )
@@ -199,7 +199,7 @@ ray_los_cells(_, R1, C1, R2, C2, Cells) :-
         Lo is min(R1, R2) + 1, Hi is max(R1, R2) - 1,
         (Lo =< Hi ->
             numlist(Lo, Hi, Rows),
-            maplist([R, RC]>>(RC = R-C1), Rows, Cells)
+            maplist({C1}/[R, RC]>>(RC = R-C1), Rows, Cells)
         ;
             Cells = []
         )

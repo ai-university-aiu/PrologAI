@@ -153,7 +153,7 @@ order_nearest(Objs, R, C, NearObj) :-
 % Require at least one object.
     Objs = [_|_],
 % Key each object by its Manhattan distance to (R,C).
-    maplist([Obj, Dist-Obj]>>(
+    maplist({R,C}/[Obj, Dist-Obj]>>(
         order_centroid(Obj, CR, CC),
         Dist is abs(CR - R) + abs(CC - C)
     ), Objs, Keyed),
@@ -166,7 +166,7 @@ order_farthest(Objs, R, C, FarObj) :-
 % Require at least one object.
     Objs = [_|_],
 % Key each object by its Manhattan distance to (R,C).
-    maplist([Obj, Dist-Obj]>>(
+    maplist({R,C}/[Obj, Dist-Obj]>>(
         order_centroid(Obj, CR, CC),
         Dist is abs(CR - R) + abs(CC - C)
     ), Objs, Keyed),

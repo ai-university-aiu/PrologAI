@@ -64,7 +64,7 @@ grid_transform_rotate90(Grid, Result) :-
     H1 is H - 1,
 % Build W x H result; map each (R,C) to original row H1-C, col R.
     grid_transform_build_(W, H,
-        [R, C, V]>>(OR is H1 - C, grid_transform_cell_(Grid, OR, R, V)),
+        {Grid,H1}/[R, C, V]>>(OR is H1 - C, grid_transform_cell_(Grid, OR, R, V)),
         Result).
 
 % grid_transform_rotate180(+Grid, -Result)
@@ -79,7 +79,7 @@ grid_transform_rotate180(Grid, Result) :-
     W1 is W - 1,
 % Build same-size result; flip both row and column indices.
     grid_transform_build_(H, W,
-        [R, C, V]>>(OR is H1 - R, OC is W1 - C, grid_transform_cell_(Grid, OR, OC, V)),
+        {Grid,H1,W1}/[R, C, V]>>(OR is H1 - R, OC is W1 - C, grid_transform_cell_(Grid, OR, OC, V)),
         Result).
 
 % grid_transform_rotate270(+Grid, -Result)
@@ -93,7 +93,7 @@ grid_transform_rotate270(Grid, Result) :-
     W1 is W - 1,
 % Build W x H result; map each (R,C) to original row C, col W1-R.
     grid_transform_build_(W, H,
-        [R, C, V]>>(OC is W1 - R, grid_transform_cell_(Grid, C, OC, V)),
+        {Grid,W1}/[R, C, V]>>(OC is W1 - R, grid_transform_cell_(Grid, C, OC, V)),
         Result).
 
 % --- REFLECTIONS ---
@@ -108,7 +108,7 @@ grid_transform_flip_h(Grid, Result) :-
     W1 is W - 1,
 % Build same-size result; mirror each column index.
     grid_transform_build_(H, W,
-        [R, C, V]>>(OC is W1 - C, grid_transform_cell_(Grid, R, OC, V)),
+        {Grid,W1}/[R, C, V]>>(OC is W1 - C, grid_transform_cell_(Grid, R, OC, V)),
         Result).
 
 % grid_transform_flip_v(+Grid, -Result)
@@ -121,7 +121,7 @@ grid_transform_flip_v(Grid, Result) :-
     H1 is H - 1,
 % Build same-size result; mirror each row index.
     grid_transform_build_(H, W,
-        [R, C, V]>>(OR is H1 - R, grid_transform_cell_(Grid, OR, C, V)),
+        {Grid,H1}/[R, C, V]>>(OR is H1 - R, grid_transform_cell_(Grid, OR, C, V)),
         Result).
 
 % grid_transform_transpose(+Grid, -Result)
@@ -133,7 +133,7 @@ grid_transform_transpose(Grid, Result) :-
     grid_transform_dims_(Grid, H, W),
 % Build W x H result; swap row and column in the lookup.
     grid_transform_build_(W, H,
-        [R, C, V]>>grid_transform_cell_(Grid, C, R, V),
+        {Grid}/[R, C, V]>>grid_transform_cell_(Grid, C, R, V),
         Result).
 
 % grid_transform_flip_d2(+Grid, -Result)
@@ -149,7 +149,7 @@ grid_transform_flip_d2(Grid, Result) :-
     W1 is W - 1,
 % Build W x H result; map each (R,C) to original row H1-C, col W1-R.
     grid_transform_build_(W, H,
-        [R, C, V]>>(OR is H1 - C, OC is W1 - R, grid_transform_cell_(Grid, OR, OC, V)),
+        {Grid,H1,W1}/[R, C, V]>>(OR is H1 - C, OC is W1 - R, grid_transform_cell_(Grid, OR, OC, V)),
         Result).
 
 % --- CROP AND PAD ---
@@ -164,7 +164,7 @@ grid_transform_crop(Grid, R0, C0, R1, C1, Result) :-
     NewW is C1 - C0 + 1,
 % Build output; each (R,C) maps to original (R0+R, C0+C).
     grid_transform_build_(NewH, NewW,
-        [R, C, V]>>(OR is R0 + R, OC is C0 + C, grid_transform_cell_(Grid, OR, OC, V)),
+        {Grid,R0,C0}/[R, C, V]>>(OR is R0 + R, OC is C0 + C, grid_transform_cell_(Grid, OR, OC, V)),
         Result).
 
 % grid_transform_crop_content(+Grid, +BgColor, -Result)
@@ -214,7 +214,7 @@ grid_transform_pad(Grid, Top, Bot, Left, Right, BgColor, Result) :-
     NewW is W + Left + Right,
 % Build padded grid: shift (R,C) by (Top,Left) to get original (OR,OC).
     grid_transform_build_(NewH, NewW,
-        [R, C, V]>>(OR is R - Top, OC is C - Left,
+        {Grid,Top,Left,BgColor,H,W}/[R, C, V]>>(OR is R - Top, OC is C - Left,
                     (OR >= 0, OR < H, OC >= 0, OC < W ->
                         grid_transform_cell_(Grid, OR, OC, V)
                     ;
@@ -235,7 +235,7 @@ grid_transform_scale(Grid, N, Result) :-
     NewW is W * N,
 % Build scaled grid: divide (R,C) by N to find originating cell.
     grid_transform_build_(NewH, NewW,
-        [R, C, V]>>(OR is R // N, OC is C // N, grid_transform_cell_(Grid, OR, OC, V)),
+        {Grid,N}/[R, C, V]>>(OR is R // N, OC is C // N, grid_transform_cell_(Grid, OR, OC, V)),
         Result).
 
 % grid_transform_tile(+Grid, +H, +W, -Result)
@@ -246,7 +246,7 @@ grid_transform_tile(Grid, H, W, Result) :-
     grid_transform_dims_(Grid, TH, TW),
 % Build tiled output using modular indexing into the tile.
     grid_transform_build_(H, W,
-        [R, C, V]>>(OR is R mod TH, OC is C mod TW, grid_transform_cell_(Grid, OR, OC, V)),
+        {Grid,TH,TW}/[R, C, V]>>(OR is R mod TH, OC is C mod TW, grid_transform_cell_(Grid, OR, OC, V)),
         Result).
 
 % --- D4 SYMMETRY GROUP ---

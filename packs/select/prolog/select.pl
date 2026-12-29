@@ -91,17 +91,17 @@ select_sort_by_area(Regions, Sorted) :-
 % select_filter_area(+Regions, +N, -Filtered): keep regions with exactly N cells.
 select_filter_area(Regions, N, Filtered) :-
     % Retain only regions whose area equals N.
-    include([R]>>(length(R, A), A =:= N), Regions, Filtered).
+    include({N}/[R]>>(length(R, A), A =:= N), Regions, Filtered).
 
 % select_filter_area_min(+Regions, +Min, -Filtered): keep regions with area >= Min.
 select_filter_area_min(Regions, Min, Filtered) :-
     % Retain only regions meeting the minimum area constraint.
-    include([R]>>(length(R, A), A >= Min), Regions, Filtered).
+    include({Min}/[R]>>(length(R, A), A >= Min), Regions, Filtered).
 
 % select_filter_area_max(+Regions, +Max, -Filtered): keep regions with area <= Max.
 select_filter_area_max(Regions, Max, Filtered) :-
     % Retain only regions meeting the maximum area constraint.
-    include([R]>>(length(R, A), A =< Max), Regions, Filtered).
+    include({Max}/[R]>>(length(R, A), A =< Max), Regions, Filtered).
 
 % select_on_border_(+Rows, +Cols, +Cell): test whether a cell is on the grid border.
 select_on_border_(Rows, Cols, r(R, C)) :-
@@ -122,12 +122,12 @@ select_touches_border(Region, Rows, Cols) :-
 % select_filter_border(+Regions, +Rows, +Cols, -Filtered): keep border-touching regions.
 select_filter_border(Regions, Rows, Cols, Filtered) :-
     % Retain regions that have at least one border cell.
-    include([R]>>(select_touches_border(R, Rows, Cols)), Regions, Filtered).
+    include({Rows,Cols}/[R]>>(select_touches_border(R, Rows, Cols)), Regions, Filtered).
 
 % select_filter_interior(+Regions, +Rows, +Cols, -Filtered): keep non-border regions.
 select_filter_interior(Regions, Rows, Cols, Filtered) :-
     % Retain regions with no cell on the border.
-    exclude([R]>>(select_touches_border(R, Rows, Cols)), Regions, Filtered).
+    exclude({Rows,Cols}/[R]>>(select_touches_border(R, Rows, Cols)), Regions, Filtered).
 
 % select_all_above_(+Row, +Region): all cells in Region have row index < Row.
 select_all_above_(Row, Region) :-
@@ -181,4 +181,4 @@ select_unique_area(Regions, Unique) :-
     % Collect all areas.
     select_areas_(Regions, Areas),
     % Keep only regions whose area is unique in the list.
-    include([R]>>(length(R, N), select_appears_once_(Areas, N)), Regions, Unique).
+    include({Areas}/[R]>>(length(R, N), select_appears_once_(Areas, N)), Regions, Unique).

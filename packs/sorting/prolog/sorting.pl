@@ -66,7 +66,7 @@ sorting_row_count(Grid, Val, Counts) :-
 % sorting_count_val_(+Val, +Row, -Count): count cells equal to Val in a row.
 sorting_count_val_(Val, Row, Count) :-
     % include filters to matching cells.
-    include([X]>>(X == Val), Row, Matches),
+    include({Val}/[X]>>(X == Val), Row, Matches),
     % Length gives the count.
     length(Matches, Count).
 
@@ -85,12 +85,12 @@ sorting_sort_rows_asc(Grid, Val, Sorted) :-
     length(Grid, NRows),
     NRowsM1 is NRows - 1,
     numlist(0, NRowsM1, Indices),
-    maplist([I, Count-I]>>(nth0(I, Grid, Row), sorting_count_val_(Val, Row, Count)),
+    maplist({Grid,Val}/[I, Count-I]>>(nth0(I, Grid, Row), sorting_count_val_(Val, Row, Count)),
             Indices, Pairs),
     % msort orders ascending by count (stable).
     msort(Pairs, SortedPairs),
     % Reconstruct rows in sorted order.
-    maplist([_-I, Row]>>(nth0(I, Grid, Row)), SortedPairs, Sorted).
+    maplist({Grid}/[_-I, Row]>>(nth0(I, Grid, Row)), SortedPairs, Sorted).
 
 % sorting_sort_rows_desc(+Grid, +Val, -Sorted)
 % Sorted has the same rows as Grid, but ordered descending by count of Val.
@@ -100,13 +100,13 @@ sorting_sort_rows_desc(Grid, Val, Sorted) :-
     length(Grid, NRows),
     NRowsM1 is NRows - 1,
     numlist(0, NRowsM1, Indices),
-    maplist([I, NegCount-I]>>(nth0(I, Grid, Row), sorting_count_val_(Val, Row, Count),
+    maplist({Grid,Val}/[I, NegCount-I]>>(nth0(I, Grid, Row), sorting_count_val_(Val, Row, Count),
                                NegCount is -Count),
             Indices, Pairs),
     % msort on negated counts gives descending order.
     msort(Pairs, SortedPairs),
     % Reconstruct rows in sorted order.
-    maplist([_-I, Row]>>(nth0(I, Grid, Row)), SortedPairs, Sorted).
+    maplist({Grid}/[_-I, Row]>>(nth0(I, Grid, Row)), SortedPairs, Sorted).
 
 % sorting_sort_cols_asc(+Grid, +Val, -Sorted)
 % Sorted has the same columns as Grid, but ordered ascending by count of Val.
@@ -136,7 +136,7 @@ sorting_max_row(Grid, Val, R) :-
     length(Grid, NRows),
     NRowsM1 is NRows - 1,
     numlist(0, NRowsM1, Indices),
-    maplist([I, Count-I]>>(nth0(I, Grid, Row), sorting_count_val_(Val, Row, Count)),
+    maplist({Grid,Val}/[I, Count-I]>>(nth0(I, Grid, Row), sorting_count_val_(Val, Row, Count)),
             Indices, Pairs),
     % max_member finds the pair with the highest count.
     max_member(_-R, Pairs).
@@ -148,7 +148,7 @@ sorting_min_row(Grid, Val, R) :-
     length(Grid, NRows),
     NRowsM1 is NRows - 1,
     numlist(0, NRowsM1, Indices),
-    maplist([I, Count-I]>>(nth0(I, Grid, Row), sorting_count_val_(Val, Row, Count)),
+    maplist({Grid,Val}/[I, Count-I]>>(nth0(I, Grid, Row), sorting_count_val_(Val, Row, Count)),
             Indices, Pairs),
     % min_member finds the pair with the lowest count.
     min_member(_-R, Pairs).
@@ -196,6 +196,6 @@ sorting_transpose_(Grid, Transposed) :-
     length(FirstRow, NCols),
     NColsM1 is NCols - 1,
     numlist(0, NColsM1, CIdxs),
-    maplist([CI, Col]>>(maplist([Row, V]>>(nth0(CI, Row, V)), Grid, Col)), CIdxs, Transposed).
+    maplist({Grid}/[CI, Col]>>(maplist({CI}/[Row, V]>>(nth0(CI, Row, V)), Grid, Col)), CIdxs, Transposed).
 
 % foldl/4 is a built-in in SWI-Prolog; no import needed.

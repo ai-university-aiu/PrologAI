@@ -67,7 +67,7 @@ symmetry_transform_transpose(Grid, Grid2) :-
 % symmetry_transform_extract_col_(+Grid, +ColIdx, -Row): build one row of the transpose.
 symmetry_transform_extract_col_(Grid, ColIdx, Row) :-
     % For each grid row, pick the cell at ColIdx.
-    maplist([GRow, V]>>(nth0(ColIdx, GRow, V)), Grid, Row).
+    maplist({ColIdx}/[GRow, V]>>(nth0(ColIdx, GRow, V)), Grid, Row).
 
 % symmetry_transform_rotate90(+Grid, -Grid2).
 % Grid2 is Grid rotated 90 degrees clockwise.

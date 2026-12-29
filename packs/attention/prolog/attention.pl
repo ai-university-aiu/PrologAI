@@ -596,7 +596,7 @@ aggregate_sti(Pairs, Scored) :-
     % Sort list 'AllW' into 'UniqueW', removing duplicates.
     sort(AllW, UniqueW),
     % State a fact for 'maplist' with the arguments listed below.
-    maplist([W, TotalSTI-W]>>(
+    maplist({Pairs}/[W, TotalSTI-W]>>(
         % Continue the multi-line expression started above.
         findall(S, member(W-S, Pairs), Ss),
         % Continue the multi-line expression started above.

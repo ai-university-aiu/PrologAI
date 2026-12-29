@@ -24,13 +24,13 @@ gravity_transpose_(Grid, T) :-
 % Build the list of column indices 0 through NC-1.
     numlist(0, NC1, ColIdxs),
 % For each column index C, collect all nth0(C) values across rows into Col.
-    maplist([C, Col]>>(maplist([Row, V]>>(nth0(C, Row, V)), Grid, Col)), ColIdxs, T).
+    maplist({Grid}/[C, Col]>>(maplist({C}/[Row, V]>>(nth0(C, Row, V)), Grid, Col)), ColIdxs, T).
 
 % gravity_pack_row_left(+Row, +Bg, -Result): compact all non-Bg values to the left end.
 % Bg cells are padded on the right. Relative order of non-Bg values is preserved.
 gravity_pack_row_left(Row, Bg, Result) :-
 % Collect all non-Bg values in left-to-right order.
-    include([V]>>(V \== Bg), Row, NonBg),
+    include({Bg}/[V]>>(V \== Bg), Row, NonBg),
 % Compute the number of Bg pad cells to restore the row length.
     length(Row, N), length(NonBg, NNB), NPad is N - NNB,
 % Build the background padding list.
@@ -42,7 +42,7 @@ gravity_pack_row_left(Row, Bg, Result) :-
 % Bg cells are padded on the left. Relative order of non-Bg values is preserved.
 gravity_pack_row_right(Row, Bg, Result) :-
 % Collect all non-Bg values in left-to-right order.
-    include([V]>>(V \== Bg), Row, NonBg),
+    include({Bg}/[V]>>(V \== Bg), Row, NonBg),
 % Compute the number of Bg pad cells to restore the row length.
     length(Row, N), length(NonBg, NNB), NPad is N - NNB,
 % Build the background padding list.
@@ -54,7 +54,7 @@ gravity_pack_row_right(Row, Bg, Result) :-
 % Bg cells are padded at the bottom. Relative order of non-Bg values is preserved.
 gravity_pack_col_up(Col, Bg, Result) :-
 % Collect all non-Bg values in top-to-bottom order.
-    include([V]>>(V \== Bg), Col, NonBg),
+    include({Bg}/[V]>>(V \== Bg), Col, NonBg),
 % Compute the number of Bg pad cells to restore the column length.
     length(Col, N), length(NonBg, NNB), NPad is N - NNB,
 % Build the background padding list.
@@ -66,7 +66,7 @@ gravity_pack_col_up(Col, Bg, Result) :-
 % Bg cells are padded at the top. Relative order of non-Bg values is preserved.
 gravity_pack_col_down(Col, Bg, Result) :-
 % Collect all non-Bg values in top-to-bottom order.
-    include([V]>>(V \== Bg), Col, NonBg),
+    include({Bg}/[V]>>(V \== Bg), Col, NonBg),
 % Compute the number of Bg pad cells to restore the column length.
     length(Col, N), length(NonBg, NNB), NPad is N - NNB,
 % Build the background padding list.
@@ -78,13 +78,13 @@ gravity_pack_col_down(Col, Bg, Result) :-
 % Each row is packed independently; no inter-row interaction.
 gravity_fall_left(Grid, Bg, Result) :-
 % Apply left-packing to each row independently.
-    maplist([Row, Res]>>(gravity_pack_row_left(Row, Bg, Res)), Grid, Result).
+    maplist({Bg}/[Row, Res]>>(gravity_pack_row_left(Row, Bg, Res)), Grid, Result).
 
 % gravity_fall_right(+Grid, +Bg, -Result): all non-Bg cells slide right within their row.
 % Each row is packed independently; no inter-row interaction.
 gravity_fall_right(Grid, Bg, Result) :-
 % Apply right-packing to each row independently.
-    maplist([Row, Res]>>(gravity_pack_row_right(Row, Bg, Res)), Grid, Result).
+    maplist({Bg}/[Row, Res]>>(gravity_pack_row_right(Row, Bg, Res)), Grid, Result).
 
 % gravity_fall_down(+Grid, +Bg, -Result): all non-Bg cells fall downward within their column.
 % Transposes to column-as-row form, packs right (= down), then transposes back.
@@ -92,7 +92,7 @@ gravity_fall_down(Grid, Bg, Result) :-
 % Transpose so each column becomes a row for uniform row-level processing.
     gravity_transpose_(Grid, T),
 % Pack each column (now a row) with non-Bg to the right end (= bottom in column space).
-    maplist([Row, Res]>>(gravity_pack_row_right(Row, Bg, Res)), T, T2),
+    maplist({Bg}/[Row, Res]>>(gravity_pack_row_right(Row, Bg, Res)), T, T2),
 % Transpose back to restore the original row-major orientation.
     gravity_transpose_(T2, Result).
 
@@ -102,7 +102,7 @@ gravity_fall_up(Grid, Bg, Result) :-
 % Transpose so each column becomes a row for uniform row-level processing.
     gravity_transpose_(Grid, T),
 % Pack each column (now a row) with non-Bg to the left end (= top in column space).
-    maplist([Row, Res]>>(gravity_pack_row_left(Row, Bg, Res)), T, T2),
+    maplist({Bg}/[Row, Res]>>(gravity_pack_row_left(Row, Bg, Res)), T, T2),
 % Transpose back to restore the original row-major orientation.
     gravity_transpose_(T2, Result).
 
@@ -129,7 +129,7 @@ gravity_take_seg_(L, _, _, [], L).
 % Bg padding occupies the left portion; Color values occupy the right portion.
 gravity_pack_seg_right_(Seg, Bg, Color, Result) :-
 % Extract Color cells from the segment.
-    include([V]>>(V == Color), Seg, Colors),
+    include({Color}/[V]>>(V == Color), Seg, Colors),
 % Compute the number of Bg pad cells needed to fill the segment.
     length(Seg, N), length(Colors, NC), NPad is N - NC,
     length(Pad, NPad), maplist(=(Bg), Pad),
@@ -140,7 +140,7 @@ gravity_pack_seg_right_(Seg, Bg, Color, Result) :-
 % Color values occupy the left portion; Bg padding occupies the right portion.
 gravity_pack_seg_left_(Seg, Bg, Color, Result) :-
 % Extract Color cells from the segment.
-    include([V]>>(V == Color), Seg, Colors),
+    include({Color}/[V]>>(V == Color), Seg, Colors),
 % Compute the number of Bg pad cells needed to fill the segment.
     length(Seg, N), length(Colors, NC), NPad is N - NC,
     length(Pad, NPad), maplist(=(Bg), Pad),
@@ -186,14 +186,14 @@ gravity_split_pack_left_([H|T], Bg, Color, Acc, Result) :-
 % Color cells move left within each segment between wall cells.
 gravity_fall_color_left(Grid, Bg, Color, Result) :-
 % Apply leftward color-specific gravity to each row independently.
-    maplist([Row, Res]>>(gravity_split_pack_left_(Row, Bg, Color, [], Res)), Grid, Result).
+    maplist({Bg,Color}/[Row, Res]>>(gravity_split_pack_left_(Row, Bg, Color, [], Res)), Grid, Result).
 
 % gravity_fall_color_right(+Grid, +Bg, +Color, -Result):
 % Only Color cells slide right. Other non-Bg cells act as immovable walls.
 % Color cells move right within each segment between wall cells.
 gravity_fall_color_right(Grid, Bg, Color, Result) :-
 % Apply rightward color-specific gravity to each row independently.
-    maplist([Row, Res]>>(gravity_split_pack_right_(Row, Bg, Color, [], Res)), Grid, Result).
+    maplist({Bg,Color}/[Row, Res]>>(gravity_split_pack_right_(Row, Bg, Color, [], Res)), Grid, Result).
 
 % gravity_fall_color_down(+Grid, +Bg, +Color, -Result):
 % Only Color cells fall downward. Other non-Bg cells act as immovable walls.
@@ -202,7 +202,7 @@ gravity_fall_color_down(Grid, Bg, Color, Result) :-
 % Transpose so columns become rows for uniform row-level processing.
     gravity_transpose_(Grid, T),
 % Apply rightward color-specific gravity (= downward in column space) to each column.
-    maplist([Row, Res]>>(gravity_split_pack_right_(Row, Bg, Color, [], Res)), T, T2),
+    maplist({Bg,Color}/[Row, Res]>>(gravity_split_pack_right_(Row, Bg, Color, [], Res)), T, T2),
 % Transpose back to restore the original row-major orientation.
     gravity_transpose_(T2, Result).
 
@@ -213,7 +213,7 @@ gravity_fall_color_up(Grid, Bg, Color, Result) :-
 % Transpose so columns become rows for uniform row-level processing.
     gravity_transpose_(Grid, T),
 % Apply leftward color-specific gravity (= upward in column space) to each column.
-    maplist([Row, Res]>>(gravity_split_pack_left_(Row, Bg, Color, [], Res)), T, T2),
+    maplist({Bg,Color}/[Row, Res]>>(gravity_split_pack_left_(Row, Bg, Color, [], Res)), T, T2),
 % Transpose back to restore the original row-major orientation.
     gravity_transpose_(T2, Result).
 

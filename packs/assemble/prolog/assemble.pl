@@ -51,9 +51,9 @@ assemble_crop_(Grid, R0, C0, R1, C1, Sub) :-
 % Build the inclusive list of column indices.
     numlist(C0, C1, ColIdxs),
 % For each row index, extract the column slice.
-    maplist([R, Row]>>(
+    maplist({Grid,ColIdxs}/[R, Row]>>(
         nth0(R, Grid, GRow),
-        maplist([C, V]>>(nth0(C, GRow, V)), ColIdxs, Row)
+        maplist({GRow}/[C, V]>>(nth0(C, GRow, V)), ColIdxs, Row)
     ), RowIdxs, Sub).
 
 % assemble_qbounds_: row and column bounds for the four quadrants of an NR x NC grid.
@@ -75,7 +75,7 @@ assemble_paste_row_(BaseRow, SubRow, SC, ResultRow) :-
     NC1 is NC - 1,
     numlist(0, NC1, ColIdxs),
 % For each column, take from SubRow if in range, else from BaseRow.
-    maplist([CI, V]>>(
+    maplist({BaseRow,SubRow,SC,SNC}/[CI, V]>>(
         SI is CI - SC,
         (SI >= 0, SI < SNC ->
             nth0(SI, SubRow, V)
@@ -90,7 +90,7 @@ assemble_majority_(List, Val) :-
 % Get sorted unique values.
     sort(List, Uniq),
 % Pair each unique value with its occurrence count.
-    maplist([U, Cnt-U]>>(
+    maplist({List}/[U, Cnt-U]>>(
         include(==(U), List, Ms),
         length(Ms, Cnt)
     ), Uniq, Keyed),
@@ -109,8 +109,8 @@ assemble_hcat(Grids, Combined) :-
     NR1 is NR - 1,
     numlist(0, NR1, RowIdxs),
 % For each row index, collect that row from every grid and append all rows.
-    maplist([I, CombRow]>>(
-        maplist([Grid, Row]>>(nth0(I, Grid, Row)), Grids, Rows),
+    maplist({Grids}/[I, CombRow]>>(
+        maplist({I}/[Grid, Row]>>(nth0(I, Grid, Row)), Grids, Rows),
         append(Rows, CombRow)
     ), RowIdxs, Combined).
 
@@ -146,8 +146,8 @@ assemble_downscale(Grid, K, Small) :-
     Clast is NC2 - 1,
     numlist(0, Clast, ColIdxs),
 % For each output cell (I,J), gather the K x K block and take majority value.
-    maplist([I, SmallRow]>>(
-        maplist([J, Val]>>(
+    maplist({Grid,K,ColIdxs}/[I, SmallRow]>>(
+        maplist({Grid,K,I}/[J, Val]>>(
             R0 is I * K, R1 is R0 + K - 1,
             C0 is J * K, C1 is C0 + K - 1,
             findall(V, (
@@ -251,7 +251,7 @@ assemble_paste(Base, Sub, SR, SC, Result) :-
     NR1 is NR - 1,
     numlist(0, NR1, RowIdxs),
 % For each base row, either paste the corresponding sub row or copy the base row.
-    maplist([RI, ResultRow]>>(
+    maplist({Base,Sub,SR,SC,SNR}/[RI, ResultRow]>>(
         nth0(RI, Base, BaseRow),
         SI is RI - SR,
         (SI >= 0, SI < SNR ->
@@ -266,8 +266,8 @@ assemble_paste(Base, Sub, SR, SC, Result) :-
 % Grid, Mask, and Result all have the same dimensions.
 assemble_mask_fill(Grid, Mask, Fill, Result) :-
 % Process corresponding row pairs from Grid and Mask.
-    maplist([GRow, MRow, RRow]>>(
-        maplist([GV, MV, RV]>>(
+    maplist({Fill}/[GRow, MRow, RRow]>>(
+        maplist({Fill}/[GV, MV, RV]>>(
             (MV \= 0 -> RV = Fill ; RV = GV)
         ), GRow, MRow, RRow)
     ), Grid, Mask, Result).
@@ -289,8 +289,8 @@ assemble_crop_to(Grid, NR, NC, Bg, Result) :-
     NC1 is NC - 1,
     numlist(0, NC1, ColIdxs),
 % For each output cell, copy from Grid or use Bg.
-    maplist([RI, Row]>>(
-        maplist([CI, V]>>(
+    maplist({Grid,Bg,TR,TC,ColIdxs}/[RI, Row]>>(
+        maplist({Grid,Bg,TR,TC,RI}/[CI, V]>>(
             (RI < TR, CI < TC ->
                 nth0(RI, Grid, GRow),
                 nth0(CI, GRow, V)

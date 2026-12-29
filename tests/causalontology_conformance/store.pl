@@ -174,7 +174,7 @@ co_break_cycles(Active0, Exc0, Active, Excluded) :-
 % -- Remove a record (by id) from a list.
 select_record(R, List, Rest) :-
     get_dict(id, R, Rid),
-    exclude([X]>>(get_dict(id, X, Rid)), List, Rest).
+    exclude({Rid}/[X]>>(get_dict(id, X, Rid)), List, Rest).
 
 % -- co_cycle_loser(+CycleRecs, -Loser): the max by (timestamp, id).
 co_cycle_loser(Cyc, Loser) :-
@@ -293,7 +293,7 @@ co_norm_alias(Text, Norm) :-
 co_gaps(Kind, Gaps) :-
     co_refined_parents(Refined),
     findall(G, co_gap(Refined, G), All),
-    ( var(Kind) -> Gaps = All ; include([G]>>(get_dict(kind, G, Kind)), All, Gaps) ).
+    ( var(Kind) -> Gaps = All ; include({Kind}/[G]>>(get_dict(kind, G, Kind)), All, Gaps) ).
 
 % -- Parents that a valid refinement enriches (so they are not "missing_field").
 co_refined_parents(Refined) :-

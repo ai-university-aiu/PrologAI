@@ -272,7 +272,7 @@ test(outer_border_subset_of_x_cells, []) :-
     g3x3_rb(G),
     grid_edge_outer_border(G, r, OB),
     % All outer border cells should be x
-    maplist([RC]>>(RC = R-C, nth0(R, G, Row), nth0(C, Row, x)), OB).
+    maplist({G}/[RC]>>(RC = R-C, nth0(R, G, Row), nth0(C, Row, x)), OB).
 
 test(transition_map_value_leq_4, []) :-
     g3x3_rb(G),

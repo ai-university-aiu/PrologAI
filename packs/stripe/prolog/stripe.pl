@@ -24,7 +24,7 @@
 % stripe_col_: internal helper to extract column C from Grid as a list of values.
 stripe_col_(Grid, C, Col) :-
 % For each row, take the cell at position C.
-    maplist([Row, V]>>(nth0(C, Row, V)), Grid, Col).
+    maplist({C}/[Row, V]>>(nth0(C, Row, V)), Grid, Col).
 
 % stripe_replace_nth_: replace the element at 0-based index N in List with Val.
 % Uses a cut in the base case to ensure determinism.
@@ -46,7 +46,7 @@ stripe_fill_row_(Grid, R, Color, Result) :-
 % stripe_fill_col_: replace column C in every row of Grid with Color.
 stripe_fill_col_(Grid, C, Color, Result) :-
 % In each row, replace the cell at index C with Color.
-    maplist([Row, NewRow]>>(stripe_replace_nth_(C, Row, Color, NewRow)), Grid, Result).
+    maplist({C,Color}/[Row, NewRow]>>(stripe_replace_nth_(C, Row, Color, NewRow)), Grid, Result).
 
 % stripe_uniform_row(+Grid, +R, -Color): row R is all the same value Color.
 % Succeeds if every cell in row R equals Color; fails otherwise.
@@ -74,7 +74,7 @@ stripe_uniform_rows(Grid, Color, Rows) :-
     length(Grid, NR),
     (NR > 0 -> NR1 is NR - 1, numlist(0, NR1, All) ; All = []),
 % Keep only rows where every cell equals Color.
-    include([R]>>(stripe_uniform_row(Grid, R, Color)), All, Rows).
+    include({Grid,Color}/[R]>>(stripe_uniform_row(Grid, R, Color)), All, Rows).
 
 % stripe_uniform_cols(+Grid, +Color, -Cols): sorted list of column indices that are all Color.
 stripe_uniform_cols(Grid, Color, Cols) :-
@@ -82,7 +82,7 @@ stripe_uniform_cols(Grid, Color, Cols) :-
     (Grid = [FR|_] -> length(FR, NC) ; NC = 0),
     (NC > 0 -> NC1 is NC - 1, numlist(0, NC1, All) ; All = []),
 % Keep only columns where every cell equals Color.
-    include([C]>>(stripe_uniform_col(Grid, C, Color)), All, Cols).
+    include({Grid,Color}/[C]>>(stripe_uniform_col(Grid, C, Color)), All, Cols).
 
 % stripe_all_stripe_rows(+Grid, -Pairs): R-Color pairs for all uniform rows.
 % Pairs is in row-index order. Non-uniform rows are omitted.
@@ -130,7 +130,7 @@ stripe_mixed_rows(Grid, Rows) :-
     length(Grid, NR),
     (NR > 0 -> NR1 is NR - 1, numlist(0, NR1, All) ; All = []),
 % Keep rows where stripe_uniform_row fails (no single color covers all cells).
-    include([R]>>(\+ stripe_uniform_row(Grid, R, _)), All, Rows).
+    include({Grid}/[R]>>(\+ stripe_uniform_row(Grid, R, _)), All, Rows).
 
 % stripe_mixed_cols(+Grid, -Cols): sorted column indices that are NOT uniform.
 % A mixed column has at least two distinct cell values.
@@ -139,7 +139,7 @@ stripe_mixed_cols(Grid, Cols) :-
     (Grid = [FR|_] -> length(FR, NC) ; NC = 0),
     (NC > 0 -> NC1 is NC - 1, numlist(0, NC1, All) ; All = []),
 % Keep columns where stripe_uniform_col fails.
-    include([C]>>(\+ stripe_uniform_col(Grid, C, _)), All, Cols).
+    include({Grid}/[C]>>(\+ stripe_uniform_col(Grid, C, _)), All, Cols).
 
 % stripe_fill_row(+Grid, +R, +Color, -Result): return Grid with row R set to all Color.
 stripe_fill_row(Grid, R, Color, Result) :-

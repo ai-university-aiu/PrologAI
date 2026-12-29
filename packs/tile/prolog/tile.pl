@@ -32,14 +32,14 @@ tile_repeat_row_(N, Row, Rep) :-
     % Drive N fold steps using index list 1..N.
     numlist(1, N, Ns),
     % Start from [] and append Row once per fold step.
-    foldl([_, Acc, NAcc]>>(append(Acc, Row, NAcc)), Ns, [], Rep).
+    foldl({Row}/[_, Acc, NAcc]>>(append(Acc, Row, NAcc)), Ns, [], Rep).
 
 % tile_tile_v(+Tile, +N, -Grid): Grid is Tile stacked N times vertically.
 tile_tile_v(Tile, N, Grid) :-
     % Drive N fold steps using index list 1..N.
     numlist(1, N, Ns),
     % Start from [] and append all Tile rows once per fold step.
-    foldl([_, Acc, NAcc]>>(append(Acc, Tile, NAcc)), Ns, [], Grid).
+    foldl({Tile}/[_, Acc, NAcc]>>(append(Acc, Tile, NAcc)), Ns, [], Grid).
 
 % tile_tile(+Tile, +NR, +NC, -Grid): Grid is Tile tiled NR rows by NC columns of copies.
 tile_tile(Tile, NR, NC, Grid) :-
@@ -57,10 +57,10 @@ tile_split_rows(Grid, TH, Bands) :-
     % Build index list 0..NTiles-1 for maplist.
     numlist(0, NTilesM1, TIs),
     % For each tile index collect the TH rows that belong to that band.
-    maplist([TI, Band]>>(
+    maplist({Grid,TH}/[TI, Band]>>(
         R0 is TI * TH, R1 is R0 + TH - 1,
         numlist(R0, R1, RowIdxs),
-        maplist([RI, Row]>>(nth0(RI, Grid, Row)), RowIdxs, Band)
+        maplist({Grid}/[RI, Row]>>(nth0(RI, Grid, Row)), RowIdxs, Band)
     ), TIs, Bands).
 
 % tile_split_cols(+Grid, +TW, -Stripes): split Grid into vertical stripes of TW cols each.
@@ -72,11 +72,11 @@ tile_split_cols(Grid, TW, Stripes) :-
     % Build index list 0..NTiles-1 for maplist.
     numlist(0, NTilesM1, TIs),
     % For each stripe index collect the TW columns belonging to that stripe.
-    maplist([TI, Stripe]>>(
+    maplist({Grid,TW}/[TI, Stripe]>>(
         C0 is TI * TW, C1 is C0 + TW - 1,
         numlist(C0, C1, ColIdxs),
-        maplist([Row, SubRow]>>(
-            maplist([CI, Cell]>>(nth0(CI, Row, Cell)), ColIdxs, SubRow)
+        maplist({ColIdxs}/[Row, SubRow]>>(
+            maplist({Row}/[CI, Cell]>>(nth0(CI, Row, Cell)), ColIdxs, SubRow)
         ), Grid, Stripe)
     ), TIs, Stripes).
 
@@ -85,7 +85,7 @@ tile_split(Grid, TH, TW, TileGrid) :-
     % First partition rows into horizontal bands.
     tile_split_rows(Grid, TH, Bands),
     % Then partition each band into TW-wide vertical stripes.
-    maplist([Band, TileRow]>>(tile_split_cols(Band, TW, TileRow)), Bands, TileGrid).
+    maplist({TW}/[Band, TileRow]>>(tile_split_cols(Band, TW, TileRow)), Bands, TileGrid).
 
 % tile_join_tile_row_(+TileRow, -Band): horizontally join a list of tiles into one sub-grid.
 tile_join_tile_row_(TileRow, Band) :-
@@ -94,8 +94,8 @@ tile_join_tile_row_(TileRow, Band) :-
     % Iterate over each row index within the tile height.
     numlist(0, TH1, RowIdxs),
     % For each row index: extract that row from every tile, then concatenate.
-    maplist([RI, Row]>>(
-        maplist([T, TR]>>(nth0(RI, T, TR)), TileRow, RowParts),
+    maplist({TileRow}/[RI, Row]>>(
+        maplist({RI}/[T, TR]>>(nth0(RI, T, TR)), TileRow, RowParts),
         append(RowParts, Row)
     ), RowIdxs, Band).
 
@@ -115,10 +115,10 @@ tile_stamp(Base, Motif, R, C, Result) :-
     numlist(0, NRowsM1, RowIdxs),
     numlist(0, NColsM1, ColIdxs),
     % For each row: replace with motif row if motif covers it, else keep base row.
-    maplist([RI, BRow, RRow]>>(
+    maplist({Motif,R,C,ColIdxs}/[RI, BRow, RRow]>>(
         MRI is RI - R,
         (MRI >= 0, nth0(MRI, Motif, MRow) ->
-            maplist([CI, BC, RC]>>(
+            maplist({C,MRow}/[CI, BC, RC]>>(
                 MCI is CI - C,
                 (MCI >= 0, nth0(MCI, MRow, MCell) -> RC = MCell ; RC = BC)
             ), ColIdxs, BRow, RRow)
@@ -130,7 +130,7 @@ tile_stamp(Base, Motif, R, C, Result) :-
 % tile_stamp_all(+Base, +Motif, +Positions, -Result): stamp Motif at each R-C in Positions.
 tile_stamp_all(Base, Motif, Positions, Result) :-
     % Fold over R-C pairs, accumulating the grid after each stamp.
-    foldl([R-C, Acc, NAcc]>>(tile_stamp(Acc, Motif, R, C, NAcc)), Positions, Base, Result).
+    foldl({Motif}/[R-C, Acc, NAcc]>>(tile_stamp(Acc, Motif, R, C, NAcc)), Positions, Base, Result).
 
 % tile_extract_tile(+Grid, +TH, +TW, +TR, +TC, -Tile): extract TH x TW tile at tile-pos (TR,TC).
 tile_extract_tile(Grid, TH, TW, TR, TC, Tile) :-
@@ -140,9 +140,9 @@ tile_extract_tile(Grid, TH, TW, TR, TC, Tile) :-
     numlist(R0, R1, RowIdxs),
     numlist(C0, C1, ColIdxs),
     % Collect each row of the tile by extracting the specified columns.
-    maplist([RI, TRow]>>(
+    maplist({Grid,ColIdxs}/[RI, TRow]>>(
         nth0(RI, Grid, Row),
-        maplist([CI, Cell]>>(nth0(CI, Row, Cell)), ColIdxs, TRow)
+        maplist({Row}/[CI, Cell]>>(nth0(CI, Row, Cell)), ColIdxs, TRow)
     ), RowIdxs, Tile).
 
 % tile_is_tiling(+Grid, +TH, +TW): true if Grid is an exact tiling by a TH x TW tile.
@@ -212,8 +212,8 @@ tile_checkerboard(H, W, V1, V2, Grid) :-
     numlist(0, HM1, RowIdxs),
     numlist(0, WM1, ColIdxs),
     % Assign V1 where (R+C) mod 2 = 0, V2 otherwise.
-    maplist([RI, Row]>>(
-        maplist([CI, Cell]>>(
+    maplist({V1,V2,ColIdxs}/[RI, Row]>>(
+        maplist({V1,V2,RI}/[CI, Cell]>>(
             S is (RI + CI) mod 2,
             (S =:= 0 -> Cell = V1 ; Cell = V2)
         ), ColIdxs, Row)

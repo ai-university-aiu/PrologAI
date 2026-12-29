@@ -203,7 +203,7 @@ aggregate_weighted(ConcsWeights, Scored) :-
     % Sort list 'AllConcs' into 'UniqueConcs', removing duplicates.
     sort(AllConcs, UniqueConcs),
     % State a fact for 'maplist' with the arguments listed below.
-    maplist([Conc, Total-Conc]>>(
+    maplist({ConcsWeights}/[Conc, Total-Conc]>>(
         % Continue the multi-line expression started above.
         findall(W, member(Conc-W, ConcsWeights), Ws),
         % Continue the multi-line expression started above.

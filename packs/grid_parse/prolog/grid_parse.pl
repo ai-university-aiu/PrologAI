@@ -179,13 +179,13 @@ grid_parse_paint_cell_(Color, r(R, C), Grid, NewGrid) :-
 grid_parse_replace_in_row_(Row, C, Val, NewRow) :-
     length(Row, W), W1 is W - 1,
     numlist(0, W1, Idxs),
-    maplist([I, Cell]>>(I =:= C -> Cell = Val ; nth0(I, Row, Cell)), Idxs, NewRow).
+    maplist({Row,C,Val}/[I, Cell]>>(I =:= C -> Cell = Val ; nth0(I, Row, Cell)), Idxs, NewRow).
 
 % grid_parse_replace_row_(+Grid, +R, +NewRow, -NewGrid): replace row R in Grid.
 grid_parse_replace_row_(Grid, R, NewRow, NewGrid) :-
     length(Grid, H), H1 is H - 1,
     numlist(0, H1, Idxs),
-    maplist([I, Row]>>(I =:= R -> Row = NewRow ; nth0(I, Grid, Row)), Idxs, NewGrid).
+    maplist({Grid,R,NewRow}/[I, Row]>>(I =:= R -> Row = NewRow ; nth0(I, Grid, Row)), Idxs, NewGrid).
 
 % grid_parse_paint_scene(+Grid, +Scene, -NewGrid)
 % Paint all objects in Scene onto Grid in list order.

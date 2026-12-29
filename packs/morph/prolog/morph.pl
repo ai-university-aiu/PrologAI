@@ -31,8 +31,8 @@ morph_dilate(Grid, Bg, Result) :-
     Grid = [FR|_], length(FR, NCols), NColsM1 is NCols - 1,
     numlist(0, NRowsM1, RowIdxs), numlist(0, NColsM1, ColIdxs),
     % For each cell: if Bg, fill with first non-Bg neighbor's value; else keep.
-    maplist([RI, GRow, RRow]>>(
-        maplist([CI, GV, RV]>>(
+    maplist({Grid,Bg,NRowsM1,NColsM1,ColIdxs}/[RI, GRow, RRow]>>(
+        maplist({Grid,Bg,NRowsM1,NColsM1,RI}/[CI, GV, RV]>>(
             (GV == Bg ->
                 (member(DR-DC, [-1-0, 1-0, 0-(-1), 0-1]),
                  R2 is RI + DR, C2 is CI + DC,
@@ -55,8 +55,8 @@ morph_erode(Grid, Bg, Result) :-
     Grid = [FR|_], length(FR, NCols), NColsM1 is NCols - 1,
     numlist(0, NRowsM1, RowIdxs), numlist(0, NColsM1, ColIdxs),
     % For each cell: if non-Bg and has a Bg 4-neighbor, erode to Bg; else keep.
-    maplist([RI, GRow, RRow]>>(
-        maplist([CI, GV, RV]>>(
+    maplist({Grid,Bg,NRowsM1,NColsM1,ColIdxs}/[RI, GRow, RRow]>>(
+        maplist({Grid,Bg,NRowsM1,NColsM1,RI}/[CI, GV, RV]>>(
             (GV \== Bg,
              member(DR-DC, [-1-0, 1-0, 0-(-1), 0-1]),
              R2 is RI + DR, C2 is CI + DC,
@@ -73,14 +73,14 @@ morph_dilate_n(Grid, _, 0, Grid) :- !.
 morph_dilate_n(Grid, Bg, N, Result) :-
     % Fold N dilation steps over the grid using foldl.
     N > 0, numlist(1, N, Steps),
-    foldl([_, Acc, NAcc]>>(morph_dilate(Acc, Bg, NAcc)), Steps, Grid, Result).
+    foldl({Bg}/[_, Acc, NAcc]>>(morph_dilate(Acc, Bg, NAcc)), Steps, Grid, Result).
 
 % morph_erode_n(+Grid, +Bg, +N, -Result): erode N times; N=0 returns Grid unchanged.
 morph_erode_n(Grid, _, 0, Grid) :- !.
 morph_erode_n(Grid, Bg, N, Result) :-
     % Fold N erosion steps over the grid using foldl.
     N > 0, numlist(1, N, Steps),
-    foldl([_, Acc, NAcc]>>(morph_erode(Acc, Bg, NAcc)), Steps, Grid, Result).
+    foldl({Bg}/[_, Acc, NAcc]>>(morph_erode(Acc, Bg, NAcc)), Steps, Grid, Result).
 
 % morph_open(+Grid, +Bg, -Result): morphological opening = erode then dilate.
 % Removes small protrusions and isolated pixels.
@@ -108,8 +108,8 @@ morph_boundary(Grid, Bg, Result) :-
     Grid = [FR|_], length(FR, NCols), NColsM1 is NCols - 1,
     numlist(0, NRowsM1, RowIdxs), numlist(0, NColsM1, ColIdxs),
     % For each cell: keep if non-Bg and on edge or has Bg 4-neighbor; else set Bg.
-    maplist([RI, GRow, RRow]>>(
-        maplist([CI, GV, RV]>>(
+    maplist({Grid,Bg,NRowsM1,NColsM1,ColIdxs}/[RI, GRow, RRow]>>(
+        maplist({Grid,Bg,NRowsM1,NColsM1,RI}/[CI, GV, RV]>>(
             (GV \== Bg,
              (  RI =:= 0 ; RI =:= NRowsM1 ; CI =:= 0 ; CI =:= NColsM1
              ;  member(DR-DC, [-1-0, 1-0, 0-(-1), 0-1]),
@@ -129,8 +129,8 @@ morph_interior(Grid, Bg, Result) :-
     % Compute boundary, then interior = foreground minus boundary.
     morph_boundary(Grid, Bg, BoundaryGrid),
     % A cell is interior if it is non-Bg in Grid but Bg in BoundaryGrid.
-    maplist([GRow, BRow, RRow]>>(
-        maplist([GV, BV, RV]>>(
+    maplist({Bg}/[GRow, BRow, RRow]>>(
+        maplist({Bg}/[GV, BV, RV]>>(
             (GV \== Bg, BV == Bg -> RV = GV ; RV = Bg)
         ), GRow, BRow, RRow)
     ), Grid, BoundaryGrid, Result).
@@ -143,8 +143,8 @@ morph_dilate_val(Grid, Bg, Val, Result) :-
     Grid = [FR|_], length(FR, NCols), NColsM1 is NCols - 1,
     numlist(0, NRowsM1, RowIdxs), numlist(0, NColsM1, ColIdxs),
     % For each Bg cell adjacent to any non-Bg cell, fill with fixed Val.
-    maplist([RI, GRow, RRow]>>(
-        maplist([CI, GV, RV]>>(
+    maplist({Grid,Bg,Val,NRowsM1,NColsM1,ColIdxs}/[RI, GRow, RRow]>>(
+        maplist({Grid,Bg,Val,NRowsM1,NColsM1,RI}/[CI, GV, RV]>>(
             (GV == Bg ->
                 (member(DR-DC, [-1-0, 1-0, 0-(-1), 0-1]),
                  R2 is RI + DR, C2 is CI + DC,
@@ -198,8 +198,8 @@ morph_grow_from(Grid, Seeds, Bg, Val, Result) :-
     morph_bfs_bg_(InitFrontier, InitFrontier, Grid, Bg, NRowsM1, NColsM1, ReachedBg),
     % Mark all reached Bg cells with Val; leave all other cells unchanged.
     numlist(0, NRowsM1, RowIdxs), numlist(0, NColsM1, ColIdxs),
-    maplist([RI, GRow, RRow]>>(
-        maplist([CI, GV, RV]>>(
+    maplist({Val,ReachedBg,ColIdxs}/[RI, GRow, RRow]>>(
+        maplist({Val,ReachedBg,RI}/[CI, GV, RV]>>(
             (memberchk(RI-CI, ReachedBg) -> RV = Val ; RV = GV)
         ), ColIdxs, GRow, RRow)
     ), RowIdxs, Grid, Result).
@@ -217,8 +217,8 @@ morph_dist_to_bg(Grid, Bg, DistGrid) :-
     ), BgCells),
     numlist(0, NRowsM1, RowIdxs), numlist(0, NColsM1, ColIdxs),
     % For each cell: Bg → distance 0; non-Bg → min Manhattan distance to any Bg cell.
-    maplist([RI, GRow, DRow]>>(
-        maplist([CI, GV, DV]>>(
+    maplist({Bg,BgCells,ColIdxs}/[RI, GRow, DRow]>>(
+        maplist({Bg,BgCells,RI}/[CI, GV, DV]>>(
             (GV == Bg ->
                 DV = 0
             ;
@@ -240,7 +240,7 @@ morph_dist_to_bg(Grid, Bg, DistGrid) :-
 % For N=0 the ring is empty (Bg everywhere).
 morph_ring(Grid, Bg, 0, Ring) :- !,
     % Ring at N=0 is empty: no cells are "newly reached" at step 0.
-    maplist([GRow, RRow]>>(maplist([_, RV]>>(RV = Bg), GRow, RRow)), Grid, Ring).
+    maplist({Bg}/[GRow, RRow]>>(maplist({Bg}/[_, RV]>>(RV = Bg), GRow, RRow)), Grid, Ring).
 morph_ring(Grid, Bg, N, Ring) :-
     % Compute N-step and (N-1)-step dilations; ring = new cells at step N.
     N > 0,
@@ -248,8 +248,8 @@ morph_ring(Grid, Bg, N, Ring) :-
     N1 is N - 1,
     morph_dilate_n(Grid, Bg, N1, Inner),
     % Ring cell: non-Bg in Dilated but Bg in Inner means it was added at step N.
-    maplist([DRow, IRow, RRow]>>(
-        maplist([DV, IV, RV]>>(
+    maplist({Bg}/[DRow, IRow, RRow]>>(
+        maplist({Bg}/[DV, IV, RV]>>(
             (DV \== Bg, IV == Bg -> RV = DV ; RV = Bg)
         ), DRow, IRow, RRow)
     ), Dilated, Inner, Ring).
@@ -272,8 +272,8 @@ morph_fill_holes(Grid, Bg, FillVal, Result) :-
     morph_bfs_bg_(BorderBg, BorderBg, Grid, Bg, NRowsM1, NColsM1, ExteriorBg),
     % Fill all Bg cells not reachable from the border (interior holes) with FillVal.
     numlist(0, NRowsM1, RowIdxs), numlist(0, NColsM1, ColIdxs),
-    maplist([RI, GRow, RRow]>>(
-        maplist([CI, GV, RV]>>(
+    maplist({Bg,FillVal,ExteriorBg,ColIdxs}/[RI, GRow, RRow]>>(
+        maplist({Bg,FillVal,ExteriorBg,RI}/[CI, GV, RV]>>(
             (GV == Bg, \+ memberchk(RI-CI, ExteriorBg) ->
                 RV = FillVal
             ;

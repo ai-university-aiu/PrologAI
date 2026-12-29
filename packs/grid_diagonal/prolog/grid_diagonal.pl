@@ -182,7 +182,7 @@ grid_diagonal_set_main_diag(Grid, K, Color, Result) :-
     findall(R-C, grid_diagonal_main_rc_(H, W, K, R, C), DiagCells),
 % Build result: replace diagonal cells with Color.
     grid_diagonal_build_(H, W,
-        [R, C, V]>>(grid_diagonal_cell_(Grid, R, C, Orig),
+        {Grid,Color,DiagCells}/[R, C, V]>>(grid_diagonal_cell_(Grid, R, C, Orig),
                     (memberchk(R-C, DiagCells) -> V = Color ; V = Orig)),
         Result).
 
@@ -195,7 +195,7 @@ grid_diagonal_set_anti_diag(Grid, K, Color, Result) :-
     findall(R-C, grid_diagonal_anti_rc_(H, W, K, R, C), DiagCells),
 % Build result: replace anti-diagonal cells with Color.
     grid_diagonal_build_(H, W,
-        [R, C, V]>>(grid_diagonal_cell_(Grid, R, C, Orig),
+        {Grid,Color,DiagCells}/[R, C, V]>>(grid_diagonal_cell_(Grid, R, C, Orig),
                     (memberchk(R-C, DiagCells) -> V = Color ; V = Orig)),
         Result).
 

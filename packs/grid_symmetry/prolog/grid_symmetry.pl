@@ -213,7 +213,7 @@ grid_symmetry_complete_h(Grid, Dir, Result) :-
     H1 is H - 1,
 % Build result using min/max row index depending on direction.
     grid_symmetry_build_(H, W,
-        [R, C, V]>>(R2 is H1 - R,
+        {Grid,Dir,H1}/[R, C, V]>>(R2 is H1 - R,
                     (Dir = top -> OR is min(R, R2) ; OR is max(R, R2)),
                     grid_symmetry_cell_(Grid, OR, C, V)),
         Result).
@@ -229,7 +229,7 @@ grid_symmetry_complete_v(Grid, Dir, Result) :-
     W1 is W - 1,
 % Build result using min/max column index depending on direction.
     grid_symmetry_build_(H, W,
-        [R, C, V]>>(C2 is W1 - C,
+        {Grid,Dir,W1}/[R, C, V]>>(C2 is W1 - C,
                     (Dir = left -> OC is min(C, C2) ; OC is max(C, C2)),
                     grid_symmetry_cell_(Grid, R, OC, V)),
         Result).
@@ -247,7 +247,7 @@ grid_symmetry_complete_rot180(Grid, BgColor, Result) :-
     W1 is W - 1,
 % For each cell: keep non-BgColor; for BgColor cells, use rotational mirror.
     grid_symmetry_build_(H, W,
-        [R, C, V]>>(grid_symmetry_cell_(Grid, R, C, GV),
+        {Grid,BgColor,H1,W1}/[R, C, V]>>(grid_symmetry_cell_(Grid, R, C, GV),
                     (GV \= BgColor ->
                         V = GV
                     ;

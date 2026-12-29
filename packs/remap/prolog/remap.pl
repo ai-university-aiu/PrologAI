@@ -158,7 +158,7 @@ remap_shift(Grid, Delta, Grid2) :-
 % remap_shift_row_(+Delta, +Row, -Row2): shift every cell in a row.
 remap_shift_row_(Delta, Row, Row2) :-
     % Compute new value for each cell.
-    maplist([Cell, Cell2]>>(Cell2 is Cell + Delta), Row, Row2).
+    maplist({Delta}/[Cell, Cell2]>>(Cell2 is Cell + Delta), Row, Row2).
 
 % remap_clamp(+Grid, +Lo, +Hi, -Grid2)
 % Clamp every cell value to [Lo, Hi]: values below Lo become Lo, above Hi become Hi.
